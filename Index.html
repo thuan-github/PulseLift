@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>PulseLift — AI Strength Tracker & HRM-Pro</title>
+  <style>
+    /* Self-contained dark slate design system (zero external CDN dependencies) */
+    :root {
+      --bg-base: #0f172a;
+      --bg-deep: #0b1120;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --border: #334155;
+      --border-soft: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Global Error Banner */
+    #global-error-banner {
+      display: none;
+      background: #450a0a;
+      border-bottom: 1px solid #f87171;
+      color: #fecaca;
+      padding: 10px 16px;
+      font-size: 12px;
+      line-height: 1.4;
+      z-index: 100;
+    }
+    #global-error-banner.visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--sky), var(--emerald));
+      display: grid;
+      place-items: center;
+      color: #0f172a;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 10px; color: var(--text-muted); }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-deep);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--text-main); }
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 10px;
+      min-width: 86px;
+      justify-content: center;
+    }
+    .hr-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--rose);
+      display: inline-block;
+    }
+    .hr-dot.pulsing {
+      animation: pulseBeat 1s infinite ease-in-out;
+    }
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      20% { transform: scale(1.35); opacity: 0.85; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .hr-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .hr-unit { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-card-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sky { background: var(--sky); color: #0f172a; border-color: transparent; }
+    .btn-sky:hover { background: #7dd3fc; }
+    .btn-emerald { background: var(--emerald); color: #052e16; border-color: transparent; }
+    .btn-emerald:hover { background: #34d399; }
+    .btn-rose { background: var(--rose); color: #fff; border-color: transparent; }
+    .btn-rose:hover { background: #fb7185; }
+    .btn-ble { background: rgba(244, 63, 94, 0.15); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+    .btn-ble.connected { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .btn-sim-active { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
+    .btn-lg { padding: 14px 18px; font-size: 15px; font-weight: 800; width: 100%; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--sky); }
+    input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      .grid-player { grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); }
+      .grid-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Active Set Focus Stage */
+    .focus-stage {
+      height: 100%;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .focus-stage.active-mode { border-color: rgba(16, 185, 129, 0.45); }
+    .focus-stage.rest-mode { border-color: rgba(245, 158, 11, 0.45); }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill-ready { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .pill-active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill-rest { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    .focus-center {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .focus-channel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .focus-title { font-size: clamp(24px, 3.4vw, 38px); font-weight: 900; margin: 6px 0 18px; line-height: 1.15; }
+
+    .focus-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .metric-big { font-size: clamp(40px, 5vw, 58px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+    .metric-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
+    .divider-v { width: 1px; height: 52px; background: var(--border-soft); }
+
+    /* Rest Video Preview */
+    .video-box {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-header {
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .aspect-16-9 {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #020617;
+      overflow: hidden;
+    }
+    .aspect-16-9 > iframe,
+    .aspect-16-9 > .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .thumb-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      background-size: cover;
+      background-position: center;
+    }
+    .thumb-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.35));
+    }
+    .thumb-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+    }
+    .play-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #dc2626;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      font-size: 24px;
+    }
+    .video-footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border-soft);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Right Panel */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .kpi-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-label { font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .log-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .log-box.rest-highlight {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .form-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .spark-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .spark-svg { width: 100%; max-width: 220px; height: 36px; }
+
+    .queue-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 10px;
+    }
+    .queue-chip {
+      flex-shrink: 0;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .queue-chip.active { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
+    .queue-chip.done { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+
+    .set-history-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .set-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    /* Form Cam Mirror & Pose Overlay Stage */
+    .cam-wrapper {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      max-height: 520px;
+      object-fit: cover;
+      transform: scaleX(-1);
+      -webkit-transform: scaleX(-1);
+      display: block;
+    }
+    .cam-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      -webkit-transform: scaleX(-1);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cam-overlay-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .cam-hud-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 11px;
+      backdrop-filter: blur(6px);
+    }
+    .cam-cue-text {
+      color: #fde68a;
+      font-weight: 700;
+    }
+    .cam-cue-text.good { color: #6ee7b7; }
+    .cam-error-box {
+      padding: 18px;
+      text-align: center;
+      max-width: 440px;
+      color: #fecdd3;
+      background: rgba(69, 10, 10, 0.55);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .cam-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .cam-toggle-btn.enabled {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .action-row > .btn-lg {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.success { border-color: rgba(16, 185, 129, 0.6); color: #a7f3d0; }
+    .toast.error { border-color: rgba(244, 63, 94, 0.65); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Global Error Banner (never allows silent blank screen) -->
+    <div id="global-error-banner" role="alert">
+      <span id="global-error-text">An unexpected error occurred.</span>
+      <button class="btn btn-sm" onclick="dismissErrorBanner()">Dismiss</button>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">PL</div>
+          <div>
+            <div class="brand-title">PulseLift</div>
+            <div class="brand-sub">AI Strength &amp; HRM-Pro</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary Views">
+          <button id="tab-workout" class="nav-btn active" onclick="switchTab('workout')">Workout Player</button>
+          <button id="tab-coach" class="nav-btn" onclick="switchTab('coach')">AI Coach</button>
+          <button id="tab-history" class="nav-btn" onclick="switchTab('history')">Data / JSON</button>
+        </nav>
+
+        <div class="header-controls">
+          <div class="hr-badge" title="Live Heart Rate">
+            <span id="hr-dot" class="hr-dot"></span>
+            <span id="live-bpm" class="hr-value">--</span>
+            <span class="hr-unit">bpm</span>
+          </div>
+          <button id="btn-ble" class="btn btn-ble" onclick="connectHRMPro()">
+            <span id="ble-label">HRM-Pro</span>
+          </button>
+          <button id="btn-sim-hr" class="btn" onclick="toggleSimHR()">Sim HR</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Main Views -->
+    <main>
+      <!-- 1. WORKOUT PLAYER -->
+      <section id="view-workout">
+        <div id="workout-stage" class="grid-2col grid-player"></div>
+      </section>
+
+      <!-- 2. AI COACH -->
+      <section id="view-coach" class="hidden">
+        <div class="grid-2col grid-split">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <h2 style="margin:0; font-size:18px;">AI Coach Planner (Gemini)</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
+                Enter your Gemini API key and adjustment prompt to generate a structured workout JSON, or edit directly on the right.
+              </p>
+            </div>
+
+            <div>
+              <label class="field-label" for="gemini-api-key">Gemini API Key (saved locally in browser)</label>
+              <input id="gemini-api-key" type="password" placeholder="AIza..." autocomplete="off" />
+            </div>
+
+            <div>
+              <label class="field-label" for="coach-prompt">Workout Goals / Adjustments</label>
+              <textarea id="coach-prompt" rows="4" placeholder="e.g., Lower body & glutes with cable and dumbbell work, 60s rest, keep Standing Cable Hip Abduction first."></textarea>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-generate-coach" class="btn btn-emerald" style="flex:1;" onclick="generateWorkoutWithGemini()">
+                Generate Workout with AI
+              </button>
+              <button class="btn" onclick="resetDefaultWorkout()">Reset Default</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h3 style="margin:0; font-size:15px;">Workout Plan JSON Editor</h3>
+                <div style="font-size:11px; color:var(--text-muted);">Edit exercises, sets, weights, restSeconds, or youtubeVideoId</div>
+              </div>
+              <button class="btn btn-sm" onclick="syncCoachEditor()">Reload Active</button>
+            </div>
+            <textarea id="coach-json-editor" rows="13" spellcheck="false" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:#6ee7b7;"></textarea>
+            <button class="btn btn-sky btn-lg" onclick="loadJSONIntoPlayer()">Load Into Player</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DATA / JSON -->
+      <section id="view-history" class="hidden">
+        <div class="grid-2col grid-split">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <h2 style="margin:0; font-size:18px;">Workout History &amp; JSON Sync</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
+                Import an existing history JSON to merge sessions, export an updated JSON file, or manage localStorage.
+              </p>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">Sessions</div>
+                <div id="hist-session-count" class="kpi-val">0</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Active Sets</div>
+                <div id="hist-active-sets" class="kpi-val">0</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">5s HR Logs</div>
+                <div id="hist-hr-logs" class="kpi-val">0</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <label class="btn" style="flex:1; cursor:pointer;">
+                Import &amp; Merge JSON
+                <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;" onchange="importAndMergeJSON(event)" />
+              </label>
+              <button class="btn btn-emerald" style="flex:1;" onclick="exportHistoryJSON()">Export Updated JSON</button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn" style="flex:1;" onclick="startFreshSession()">Start Fresh Session</button>
+              <button class="btn btn-rose" style="flex:1;" onclick="clearAllHistory()">Clear History</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px; font-size:15px;">Archived Sessions</h3>
+            <div id="history-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==================== SAFE DEEP COPY (NO clone() CALLS) ====================
+    function deepCopy(value) {
+      try {
+        if (typeof structuredClone === 'function') {
+          return structuredClone(value);
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    // ==================== GLOBAL ERROR GUARD ====================
+    function showErrorBanner(msg) {
+      try {
+        const banner = document.getElementById('global-error-banner');
+        const text = document.getElementById('global-error-text');
+        if (text) text.textContent = String(msg || 'Unexpected error');
+        if (banner) banner.classList.add('visible');
+      } catch (_) {}
+    }
+
+    function dismissErrorBanner() {
+      try {
+        const banner = document.getElementById('global-error-banner');
+        if (banner) banner.classList.remove('visible');
+      } catch (_) {}
+    }
+
+    window.addEventListener('error', (event) => {
+      showErrorBanner(event?.message || 'Script runtime error');
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      showErrorBanner(event?.reason?.message || event?.reason || 'Unhandled async error');
+    });
+
+    // ==================== DEFAULT WORKOUT ====================
+    const DEFAULT_WORKOUT = {
+      title: 'Theory of Motion — Lower Body & Stability',
+      exercises: [
+        {
+          name: 'Standing Cable Hip Abduction',
+          channel: 'Theory of Motion Exercise Library',
+          youtubeVideoId: '0rf28TxiZ8Y',
+          sets: 3,
+          targetReps: '12-15',
+          targetWeight: '10 kg',
+          restSeconds: 60,
+          notes: 'Low pulley with ankle strap. Keep pelvis level and drive leg out to the side with control.'
+        },
+        {
+          name: 'Dumbbell Goblet Squat',
+          channel: 'Theory of Motion Exercise Library',
+          youtubeVideoId: 'MeIiIdhvXT4',
+          sets: 3,
+          targetReps: '10-12',
+          targetWeight: '20 kg',
+          restSeconds: 75,
+          notes: 'Brace trunk, sit hips between knees, and press evenly through mid-foot.'
+        },
+        {
+          name: 'Cable Face Pull',
+          channel: 'Theory of Motion Exercise Library',
+          youtubeVideoId: 'rep-qVOkqgk',
+          sets: 3,
+          targetReps: '15',
+          targetWeight: '12.5 kg',
+          restSeconds: 60,
+          notes: 'Pull rope toward forehead while externally rotating shoulders.'
+        }
+      ]
+    };
+
+    const STORAGE_KEYS = {
+      state: 'pulselift_state_v5',
+      history: 'pulselift_history_v5',
+      apiKey: 'pulselift_gemini_key_v5'
+    };
+
+    // ==================== STATE ====================
+    let appState = {
+      workout: deepCopy(DEFAULT_WORKOUT),
+      exerciseIdx: 0,
+      setIdx: 0,
+      phase: 'ready', // 'ready' | 'active' | 'rest' | 'finished'
+      setStartMs: null,
+      setElapsedSec: 0,
+      restRemainingSec: 0,
+      mediaMode: 'thumbnail', // 'thumbnail' (Error 153 safe default) | 'embed'
+      embedDomain: 'nocookie', // 'nocookie' | 'standard'
+      formCamEnabled: false,
+      poseOverlayEnabled: true,
+      activeSession: null
+    };
+
+    let sessionHistory = [];
+    let currentBPM = null;
+    let bleDevice = null;
+    let bleCharacteristic = null;
+    let simTimer = null;
+    let hrLogTimer = null;
+    let setTimer = null;
+    let restTimer = null;
+    let formCamStream = null;
+    let formCamError = '';
+    let formCamStarting = false;
+
+    // MediaPipe Pose Landmarker state (isolated from camera stream lifecycle)
+    const POSE_CDN_ESM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+    const POSE_WASM_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+    const POSE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+    const POSE_CONNECTIONS = [
+      [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+      [11, 23], [12, 24], [23, 24],
+      [23, 25], [25, 27], [27, 29], [27, 31],
+      [24, 26], [26, 28], [28, 30], [28, 32]
+    ];
+
+    let poseLandmarker = null;
+    let poseInitPromise = null;
+    let poseStatus = 'Idle'; // 'Idle' | 'Loading...' | 'Ready' | 'Fallback (Offline/Blocked)'
+    let poseRafId = null;
+    let lastPoseVideoTime = -1;
+    let lastCueMs = 0;
+    let lastPoseCue = 'Align full body in frame for live cues';
+    let lastPoseCueGood = false;
+    let poseStats = {
+      suggestedReps: 0,
+      repPhase: 'neutral',
+      cues: [],
+      framesAnalyzed: 0,
+      visibilityOk: false
+    };
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      try {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      } catch (_) {}
+    }
+
+    function clearAllTimers() {
+      if (setTimer) { clearInterval(setTimer); setTimer = null; }
+      if (restTimer) { clearInterval(restTimer); restTimer = null; }
+    }
+
+    function parseYouTubeId(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+      const match = raw.match(/(?:v=|\/embed\/|\/shorts\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function getEmbedSrc(videoId) {
+      const id = parseYouTubeId(videoId);
+      if (!id) return '';
+      const host = appState.embedDomain === 'standard'
+        ? 'https://www.youtube.com/embed/'
+        : 'https://www.youtube-nocookie.com/embed/';
+      return `${host}${encodeURIComponent(id)}?autoplay=0&loop=1&playlist=${encodeURIComponent(id)}&rel=0&playsinline=1`;
+    }
+
+    function getNextStep() {
+      const exercises = appState.workout?.exercises || [];
+      const curEx = exercises[appState.exerciseIdx];
+      if (!curEx) return null;
+      const totalSets = Math.max(1, Number(curEx.sets) || 1);
+      if (appState.setIdx + 1 < totalSets) {
+        return { exIdx: appState.exerciseIdx, setIdx: appState.setIdx + 1, exercise: curEx };
+      }
+      if (appState.exerciseIdx + 1 < exercises.length) {
+        return { exIdx: appState.exerciseIdx + 1, setIdx: 0, exercise: exercises[appState.exerciseIdx + 1] };
+      }
+      return null;
+    }
+
+    // ==================== STORAGE & INIT ====================
+    function createSession(title) {
+      return {
+        id: 'sess_' + Date.now(),
+        title: title || 'Strength Session',
+        startedAt: new Date().toISOString(),
+        endedAt: null,
+        sets: [],
+        hrSamples: [],
+        poseSummaries: []
+      };
+    }
+
+    function loadSavedData() {
+      try {
+        const histRaw = localStorage.getItem(STORAGE_KEYS.history);
+        if (histRaw) {
+          const parsedHist = JSON.parse(histRaw);
+          if (Array.isArray(parsedHist)) sessionHistory = parsedHist;
+        }
+      } catch (_) {}
+
+      try {
+        const stateRaw = localStorage.getItem(STORAGE_KEYS.state);
+        if (stateRaw) {
+          const parsed = JSON.parse(stateRaw);
+          if (parsed && parsed.workout && Array.isArray(parsed.workout.exercises) && parsed.workout.exercises.length) {
+            appState.workout = parsed.workout;
+            appState.exerciseIdx = Math.max(0, Math.min(parsed.exerciseIdx || 0, parsed.workout.exercises.length - 1));
+            appState.setIdx = Math.max(0, parsed.setIdx || 0);
+            appState.phase = ['ready', 'active', 'rest', 'finished'].includes(parsed.phase) ? parsed.phase : 'ready';
+            appState.mediaMode = parsed.mediaMode === 'embed' ? 'embed' : 'thumbnail';
+            appState.embedDomain = parsed.embedDomain === 'standard' ? 'standard' : 'nocookie';
+            appState.formCamEnabled = Boolean(parsed.formCamEnabled);
+            appState.poseOverlayEnabled = parsed.poseOverlayEnabled !== undefined ? Boolean(parsed.poseOverlayEnabled) : true;
+            appState.activeSession = parsed.activeSession || createSession(parsed.workout.title);
+          }
+        }
+      } catch (_) {}
+
+      if (!appState.activeSession) {
+        appState.activeSession = createSession(appState.workout.title);
+      }
+      if (!Array.isArray(appState.activeSession.poseSummaries)) {
+        appState.activeSession.poseSummaries = [];
+      }
+
+      try {
+        const keyInput = document.getElementById('gemini-api-key');
+        const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+        if (keyInput && savedKey) keyInput.value = savedKey;
+      } catch (_) {}
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(sessionHistory));
+        localStorage.setItem(STORAGE_KEYS.state, JSON.stringify({
+          workout: appState.workout,
+          exerciseIdx: appState.exerciseIdx,
+          setIdx: appState.setIdx,
+          phase: appState.phase,
+          mediaMode: appState.mediaMode,
+          embedDomain: appState.embedDomain,
+          formCamEnabled: appState.formCamEnabled,
+          poseOverlayEnabled: appState.poseOverlayEnabled,
+          activeSession: appState.activeSession
+        }));
+      } catch (_) {}
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      try {
+        stopFrontCamera();
+        ['workout', 'coach', 'history'].forEach((name) => {
+          const sec = document.getElementById(`view-${name}`);
+          const btn = document.getElementById(`tab-${name}`);
+          if (sec) sec.classList.toggle('hidden', name !== tab);
+          if (btn) btn.classList.toggle('active', name === tab);
+        });
+        if (tab === 'coach') syncCoachEditor();
+        if (tab === 'history') renderHistoryView();
+        if (tab === 'workout' && appState.phase === 'active' && appState.formCamEnabled) {
+          syncFormCamForPhase();
+        }
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    // ==================== WEB BLUETOOTH HRM-PRO & 5s LOGGER ====================
+    function setLiveHR(bpm) {
+      const val = Number(bpm);
+      if (!Number.isFinite(val) || val <= 0) return;
+      currentBPM = Math.round(val);
+      const liveEl = document.getElementById('live-bpm');
+      const stageEl = document.getElementById('stage-live-hr');
+      const dotEl = document.getElementById('hr-dot');
+      if (liveEl) liveEl.textContent = String(currentBPM);
+      if (stageEl) stageEl.textContent = String(currentBPM);
+      if (dotEl) dotEl.classList.add('pulsing');
+    }
+
+    function parseHeartRateMeasurement(dataView) {
+      const flags = dataView.getUint8(0);
+      const is16Bit = (flags & 0x01) !== 0;
+      return is16Bit ? dataView.getUint16(1, true) : dataView.getUint8(1);
+    }
+
+    async function connectHRMPro() {
+      const btn = document.getElementById('btn-ble');
+      const label = document.getElementById('ble-label');
+      try {
+        if (bleDevice && bleDevice.gatt?.connected) {
+          bleDevice.gatt.disconnect();
+          return;
+        }
+        if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
+          showToast('Web Bluetooth unavailable here. Use Chrome over HTTPS/localhost.', 'error');
+          return;
+        }
+        if (label) label.textContent = 'Pairing...';
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: ['heart_rate'] }],
+          optionalServices: ['heart_rate']
+        });
+        bleDevice = device;
+        device.addEventListener('gattserverdisconnected', () => {
+          bleCharacteristic = null;
+          if (btn) btn.classList.remove('connected');
+          if (label) label.textContent = 'HRM-Pro';
+          showToast('HRM-Pro disconnected', 'info');
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(0x180d);
+        const char = await service.getCharacteristic(0x2a37);
+        bleCharacteristic = char;
+        await char.startNotifications();
+        char.addEventListener('characteristicvaluechanged', (event) => {
+          const dv = event.target?.value;
+          if (dv) setLiveHR(parseHeartRateMeasurement(dv));
+        });
+        if (btn) btn.classList.add('connected');
+        if (label) label.textContent = device.name || 'HRM-Pro OK';
+        showToast(`Connected to ${device.name || 'Garmin HRM-Pro'}`, 'success');
+      } catch (err) {
+        if (btn) btn.classList.remove('connected');
+        if (label) label.textContent = 'HRM-Pro';
+        showToast('BLE error: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function toggleSimHR() {
+      const btn = document.getElementById('btn-sim-hr');
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        if (btn) btn.classList.remove('btn-sim-active');
+        showToast('Simulated HR stopped', 'info');
+        return;
+      }
+      if (btn) btn.classList.add('btn-sim-active');
+      const tick = () => {
+        const base = appState.phase === 'active' ? 142 : appState.phase === 'rest' ? 112 : 84;
+        const jitter = Math.floor(Math.random() * 11) - 5;
+        setLiveHR(base + jitter);
+      };
+      tick();
+      simTimer = setInterval(tick, 1500);
+      showToast('Simulated HR started', 'success');
+    }
+
+    function start5sHRLogger() {
+      if (hrLogTimer) clearInterval(hrLogTimer);
+      hrLogTimer = setInterval(() => {
+        if (!currentBPM || !appState.activeSession) return;
+        const ex = appState.workout?.exercises?.[appState.exerciseIdx];
+        appState.activeSession.hrSamples.push({
+          t: new Date().toISOString(),
+          bpm: currentBPM,
+          phase: appState.phase,
+          exercise: ex?.name || ''
+        });
+        if (appState.activeSession.hrSamples.length > 2000) {
+          appState.activeSession.hrSamples.shift();
+        }
+        const countEl = document.getElementById('hr-sample-count');
+        if (countEl) countEl.textContent = String(appState.activeSession.hrSamples.length);
+        updateSparkline();
+        saveData();
+      }, 5000);
+    }
+
+    function updateSparkline() {
+      const poly = document.getElementById('hr-sparkline-polyline');
+      if (!poly) return;
+      const samples = (appState.activeSession?.hrSamples || []).slice(-30);
+      if (samples.length < 2) {
+        poly.setAttribute('points', '');
+        return;
+      }
+      const values = samples.map((s) => Number(s.bpm) || 60);
+      const minV = Math.min(...values) - 4;
+      const maxV = Math.max(...values) + 4;
+      const span = Math.max(1, maxV - minV);
+      const pts = values.map((v, i) => {
+        const x = (i / (values.length - 1)) * 100;
+        const y = 34 - ((v - minV) / span) * 30;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      poly.setAttribute('points', pts.join(' '));
+    }
+
+    // ==================== MEDIAPIPE POSE & FORM CAM ====================
+    function stopPoseLoop(clearCanvas = true) {
+      if (poseRafId !== null) {
+        cancelAnimationFrame(poseRafId);
+        poseRafId = null;
+      }
+      lastPoseVideoTime = -1;
+      if (clearCanvas) {
+        const canvas = document.getElementById('form-cam-canvas');
+        const ctx = canvas?.getContext?.('2d');
+        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function resetPoseSetStats() {
+      poseStats = {
+        suggestedReps: 0,
+        repPhase: 'neutral',
+        cues: [],
+        framesAnalyzed: 0,
+        visibilityOk: false
+      };
+      lastPoseCue = 'Align full body in frame for live cues';
+      lastPoseCueGood = false;
+      lastCueMs = 0;
+    }
+
+    async function ensurePoseLandmarker() {
+      if (poseLandmarker) return poseLandmarker;
+      if (poseInitPromise) return poseInitPromise;
+
+      poseStatus = 'Loading...';
+      renderFormCamStatus();
+
+      poseInitPromise = (async () => {
+        try {
+          const vision = await import(/* @vite-ignore */ POSE_CDN_ESM);
+          const { FilesetResolver, PoseLandmarker } = vision;
+          if (!FilesetResolver || !PoseLandmarker) {
+            throw new Error('Missing MediaPipe exports');
+          }
+          const fileset = await FilesetResolver.forVisionTasks(POSE_WASM_ROOT);
+          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: POSE_MODEL_URL,
+              delegate: 'GPU'
+            },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.5,
+            minPosePresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          });
+          poseStatus = 'Ready';
+          renderFormCamStatus();
+          return poseLandmarker;
+        } catch (_) {
+          poseLandmarker = null;
+          poseStatus = 'Fallback (Offline/Blocked)';
+          renderFormCamStatus();
+          return null;
+        } finally {
+          poseInitPromise = null;
+        }
+      })();
+
+      return poseInitPromise;
+    }
+
+    function calcAngleDeg(a, b, c) {
+      if (!a || !b || !c) return 180;
+      const abx = a.x - b.x;
+      const aby = a.y - b.y;
+      const cbx = c.x - b.x;
+      const cby = c.y - b.y;
+      const dot = abx * cbx + aby * cby;
+      const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
+      if (!mag) return 180;
+      const cosVal = Math.max(-1, Math.min(1, dot / mag));
+      return (Math.acos(cosVal) * 180) / Math.PI;
+    }
+
+    function recordPoseCue(cueText, isGood = false) {
+      const now = Date.now();
+      lastPoseCue = cueText;
+      lastPoseCueGood = isGood;
+      if (now - lastCueMs < 3500) return;
+      lastCueMs = now;
+      if (!poseStats.cues.includes(cueText)) {
+        poseStats.cues.push(cueText);
+        if (poseStats.cues.length > 8) poseStats.cues.shift();
+      }
+    }
+
+    function analyzePoseLandmarks(landmarks, exerciseName) {
+      if (!Array.isArray(landmarks) || landmarks.length < 29) {
+        poseStats.visibilityOk = false;
+        recordPoseCue('Step back / full body in frame', false);
+        return;
+      }
+
+      const keyIds = [11, 12, 23, 24, 25, 26, 27, 28];
+      const visCount = keyIds.filter((i) => (landmarks[i]?.visibility ?? 0) >= 0.45).length;
+      if (visCount < 6) {
+        poseStats.visibilityOk = false;
+        recordPoseCue('Step back / full body in frame', false);
+        return;
+      }
+      poseStats.visibilityOk = true;
+      poseStats.framesAnalyzed += 1;
+
+      const lShoulder = landmarks[11], rShoulder = landmarks[12];
+      const lHip = landmarks[23], rHip = landmarks[24];
+      const lKnee = landmarks[25], rKnee = landmarks[26];
+      const lAnkle = landmarks[27], rAnkle = landmarks[28];
+
+      const midShX = (lShoulder.x + rShoulder.x) / 2;
+      const midShY = (lShoulder.y + rShoulder.y) / 2;
+      const midHpX = (lHip.x + rHip.x) / 2;
+      const midHpY = (lHip.y + rHip.y) / 2;
+      const leanDeg = (Math.atan2(Math.abs(midShX - midHpX), Math.max(0.05, Math.abs(midHpY - midShY))) * 180) / Math.PI;
+
+      const exLower = String(exerciseName || '').toLowerCase();
+
+      if (exLower.includes('abduction') || exLower.includes('hip')) {
+        const ankleSpread = Math.abs(lAnkle.x - rAnkle.x);
+        const hipWidth = Math.max(0.04, Math.abs(lHip.x - rHip.x));
+        const ratio = ankleSpread / hipWidth;
+        if (leanDeg > 24) {
+          recordPoseCue('Keep torso upright — reduce hip lean', false);
+        } else if (ratio > 1.85 && poseStats.repPhase !== 'down') {
+          poseStats.repPhase = 'down';
+          recordPoseCue('Good abduction depth — control return', true);
+        } else if (ratio < 1.25 && poseStats.repPhase === 'down') {
+          poseStats.repPhase = 'up';
+          poseStats.suggestedReps += 1;
+          recordPoseCue(`Rep ${poseStats.suggestedReps} counted — pelvis level`, true);
+        } else {
+          recordPoseCue('Pelvis level — steady abduction', true);
+        }
+      } else if (exLower.includes('squat')) {
+        const lKneeAngle = calcAngleDeg(lHip, lKnee, lAnkle);
+        const rKneeAngle = calcAngleDeg(rHip, rKnee, rAnkle);
+        const kneeAngle = Math.min(lKneeAngle, rKneeAngle);
+        const kneeValgus = Math.abs(lKnee.x - rKnee.x) < Math.abs(lHip.x - rHip.x) * 0.72;
+
+        if (kneeValgus) {
+          recordPoseCue('Push knees out — avoid inward cave', false);
+        } else if (leanDeg > 36) {
+          recordPoseCue('Brace core — excessive forward torso lean', false);
+        } else if (kneeAngle < 108 && poseStats.repPhase !== 'down') {
+          poseStats.repPhase = 'down';
+          recordPoseCue('Depth hit — drive through mid-foot', true);
+        } else if (kneeAngle > 155 && poseStats.repPhase === 'down') {
+          poseStats.repPhase = 'up';
+          poseStats.suggestedReps += 1;
+          recordPoseCue(`Squat rep ${poseStats.suggestedReps} logged`, true);
+        } else {
+          recordPoseCue('Tracking squat mechanics', true);
+        }
+      } else {
+        if (leanDeg > 30) {
+          recordPoseCue('Keep trunk braced — reduce lean', false);
+        } else if (midHpY > 0.62 && poseStats.repPhase !== 'down') {
+          poseStats.repPhase = 'down';
+        } else if (midHpY < 0.52 && poseStats.repPhase === 'down') {
+          poseStats.repPhase = 'up';
+          poseStats.suggestedReps += 1;
+          recordPoseCue(`Rep ${poseStats.suggestedReps} tracked`, true);
+        } else {
+          recordPoseCue('Form tracking active', true);
+        }
+      }
+    }
+
+    function drawPoseOverlay(canvas, video, landmarks) {
+      if (!canvas || !video) return;
+      const w = video.videoWidth || canvas.clientWidth || 640;
+      const h = video.videoHeight || canvas.clientHeight || 360;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      if (!Array.isArray(landmarks) || !landmarks.length) return;
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = Math.max(2, Math.round(w / 220));
+      for (const [i, j] of POSE_CONNECTIONS) {
+        const a = landmarks[i], b = landmarks[j];
+        if (!a || !b || (a.visibility ?? 0) < 0.4 || (b.visibility ?? 0) < 0.4) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x * w, a.y * h);
+        ctx.lineTo(b.x * w, b.y * h);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#10b981';
+      for (let i = 11; i <= 32; i++) {
+        const p = landmarks[i];
+        if (!p || (p.visibility ?? 0) < 0.4) continue;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, Math.max(3, Math.round(w / 140)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function startPoseLoop() {
+      stopPoseLoop(true);
+      if (!appState.poseOverlayEnabled || appState.phase !== 'active' || !appState.formCamEnabled) {
+        return;
+      }
+      ensurePoseLandmarker();
+
+      const exName = appState.workout?.exercises?.[appState.exerciseIdx]?.name || '';
+      const loop = () => {
+        if (appState.phase !== 'active' || !appState.formCamEnabled || !appState.poseOverlayEnabled) {
+          stopPoseLoop(true);
+          return;
+        }
+        const videoEl = document.getElementById('form-cam-video');
+        const canvasEl = document.getElementById('form-cam-canvas');
+        if (poseLandmarker && videoEl && videoEl.readyState >= 2 && videoEl.currentTime !== lastPoseVideoTime) {
+          lastPoseVideoTime = videoEl.currentTime;
+          try {
+            const res = poseLandmarker.detectForVideo(videoEl, performance.now());
+            const lm = res?.landmarks?.[0] || null;
+            drawPoseOverlay(canvasEl, videoEl, lm);
+            analyzePoseLandmarks(lm, exName);
+            updatePoseHudUI();
+          } catch (_) {}
+        }
+        poseRafId = requestAnimationFrame(loop);
+      };
+      poseRafId = requestAnimationFrame(loop);
+    }
+
+    function updatePoseHudUI() {
+      const cueEl = document.getElementById('pose-cue-text');
+      const repEl = document.getElementById('pose-suggested-reps');
+      if (cueEl) {
+        cueEl.textContent = lastPoseCue;
+        cueEl.classList.toggle('good', Boolean(lastPoseCueGood));
+      }
+      if (repEl) repEl.textContent = String(poseStats.suggestedReps);
+    }
+
+    function applySuggestedReps() {
+      const input = document.getElementById('actual-reps-input');
+      if (!input) return;
+      input.value = String(poseStats.suggestedReps || 0);
+      showToast(`Applied ${input.value} suggested reps`, 'success');
+    }
+
+    function togglePoseOverlay() {
+      try {
+        appState.poseOverlayEnabled = !appState.poseOverlayEnabled;
+        saveData();
+        if (appState.poseOverlayEnabled) {
+          showToast('Pose Overlay enabled', 'success');
+          if (appState.phase === 'active' && appState.formCamEnabled) {
+            renderWorkoutStage();
+            startFrontCamera();
+            return;
+          }
+        } else {
+          stopPoseLoop(true);
+          showToast('Pose Overlay disabled', 'info');
+        }
+        renderWorkoutStage();
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function stopFrontCamera() {
+      try {
+        stopPoseLoop(true);
+        if (formCamStream) {
+          formCamStream.getTracks().forEach((track) => {
+            try { track.stop(); } catch (_) {}
+          });
+          formCamStream = null;
+        }
+        const videoEl = document.getElementById('form-cam-video');
+        if (videoEl) {
+          videoEl.pause();
+          videoEl.srcObject = null;
+        }
+      } catch (_) {}
+    }
+
+    async function startFrontCamera() {
+      formCamError = '';
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        formCamError = 'Front camera unavailable in this browser or context. Use Chrome over HTTPS or localhost.';
+        renderFormCamStatus();
+        return;
+      }
+      if (formCamStarting) return;
+      formCamStarting = true;
+      renderFormCamStatus();
+      try {
+        stopFrontCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'user' } }
+        });
+        if (appState.phase !== 'active' || !appState.formCamEnabled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        formCamStream = stream;
+        const videoEl = document.getElementById('form-cam-video');
+        if (videoEl) {
+          videoEl.srcObject = formCamStream;
+          await videoEl.play().catch(() => {});
+        }
+        if (appState.poseOverlayEnabled) {
+          startPoseLoop();
+        }
+      } catch (err) {
+        const name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          formCamError = 'Camera permission was denied. Allow camera access in Chrome site settings to use Form Cam.';
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          formCamError = 'No front camera was detected on this device.';
+        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+          formCamError = 'Front camera is currently in use by another app.';
+        } else {
+          formCamError = `Could not start Form Cam (${err?.message || name || 'error'}).`;
+        }
+        stopFrontCamera();
+      } finally {
+        formCamStarting = false;
+        renderFormCamStatus();
+      }
+    }
+
+    function renderFormCamStatus() {
+      const errEl = document.getElementById('form-cam-error');
+      const videoEl = document.getElementById('form-cam-video');
+      const statusEl = document.getElementById('form-cam-status');
+      const badgeEl = document.getElementById('pose-status-badge');
+      if (statusEl) {
+        if (formCamStarting) statusEl.textContent = 'Starting mirror...';
+        else if (formCamError) statusEl.textContent = 'Camera unavailable';
+        else if (formCamStream) statusEl.textContent = 'Form Cam • Mirrored';
+        else statusEl.textContent = 'Form Cam Ready';
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `Pose: ${appState.poseOverlayEnabled ? poseStatus : 'OFF'}`;
+      }
+      if (errEl) {
+        if (formCamError) {
+          errEl.textContent = formCamError;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+      if (videoEl) {
+        videoEl.classList.toggle('hidden', Boolean(formCamError));
+        if (formCamStream && videoEl.srcObject !== formCamStream) {
+          videoEl.srcObject = formCamStream;
+          videoEl.play().catch(() => {});
+        }
+      }
+    }
+
+    function syncFormCamForPhase() {
+      if (appState.phase === 'active' && appState.formCamEnabled) {
+        startFrontCamera();
+      } else {
+        formCamError = '';
+        stopFrontCamera();
+      }
+    }
+
+    function toggleFormCam() {
+      try {
+        appState.formCamEnabled = !appState.formCamEnabled;
+        formCamError = '';
+        saveData();
+        if (appState.formCamEnabled) {
+          showToast('Form Cam enabled for active sets', 'success');
+          if (appState.phase === 'active') {
+            renderWorkoutStage();
+            startFrontCamera();
+            return;
+          }
+        } else {
+          stopFrontCamera();
+          showToast('Form Cam disabled', 'info');
+        }
+        renderWorkoutStage();
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    // ==================== WORKOUT FLOW ====================
+    function startSet() {
+      try {
+        clearAllTimers();
+        stopFrontCamera();
+        resetPoseSetStats();
+        formCamError = '';
+        appState.phase = 'active';
+        appState.setStartMs = Date.now();
+        appState.setElapsedSec = 0;
+        setTimer = setInterval(() => {
+          appState.setElapsedSec = Math.floor((Date.now() - appState.setStartMs) / 1000);
+          const el = document.getElementById('active-elapsed-timer');
+          if (el) el.textContent = fmtSec(appState.setElapsedSec);
+        }, 1000);
+        saveData();
+        renderWorkoutStage();
+        if (appState.formCamEnabled) {
+          startFrontCamera();
+        }
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function endSetAndRest() {
+      try {
+        clearAllTimers();
+        const poseSnapshot = {
+          exercise: appState.workout?.exercises?.[appState.exerciseIdx]?.name || '',
+          set: appState.setIdx + 1,
+          status: poseStatus,
+          suggestedReps: poseStats.suggestedReps,
+          framesAnalyzed: poseStats.framesAnalyzed,
+          cues: poseStats.cues.slice(),
+          recordedAt: new Date().toISOString()
+        };
+        if (appState.activeSession && (poseStats.framesAnalyzed > 0 || poseStats.suggestedReps > 0 || poseStats.cues.length > 0)) {
+          appState.activeSession.poseSummaries = appState.activeSession.poseSummaries || [];
+          appState.activeSession.poseSummaries.push(poseSnapshot);
+        }
+        stopFrontCamera();
+        formCamError = '';
+        const ex = appState.workout.exercises[appState.exerciseIdx] || {};
+        appState.phase = 'rest';
+        appState.restRemainingSec = Number(ex.restSeconds) || 60;
+        restTimer = setInterval(() => {
+          appState.restRemainingSec = Math.max(0, appState.restRemainingSec - 1);
+          const el = document.getElementById('rest-countdown-timer');
+          if (el) el.textContent = fmtSec(appState.restRemainingSec);
+          if (appState.restRemainingSec === 0) {
+            clearInterval(restTimer);
+            restTimer = null;
+            showToast('Rest finished — log reps or start next set', 'success');
+          }
+        }, 1000);
+        saveData();
+        renderWorkoutStage();
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function saveSetAndAdvance() {
+      try {
+        const ex = appState.workout.exercises[appState.exerciseIdx];
+        if (!ex) return;
+        const actualReps = document.getElementById('actual-reps-input')?.value || ex.targetReps;
+        const actualWeight = document.getElementById('actual-weight-input')?.value || ex.targetWeight;
+
+        if (!appState.activeSession) appState.activeSession = createSession(appState.workout.title);
+        appState.activeSession.sets.push({
+          exercise: ex.name,
+          set: appState.setIdx + 1,
+          targetReps: ex.targetReps,
+          actualReps,
+          targetWeight: ex.targetWeight,
+          actualWeight,
+          durationSec: appState.setElapsedSec,
+          suggestedReps: poseStats.suggestedReps,
+          poseCues: poseStats.cues.slice(),
+          loggedAt: new Date().toISOString()
+        });
+
+        clearAllTimers();
+        resetPoseSetStats();
+        const next = getNextStep();
+        if (next) {
+          appState.exerciseIdx = next.exIdx;
+          appState.setIdx = next.setIdx;
+          appState.phase = 'ready';
+          appState.setElapsedSec = 0;
+          saveData();
+          renderWorkoutStage();
+          showToast('Set logged', 'success');
+        } else {
+          finishWorkoutSession();
+        }
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function finishWorkoutSession() {
+      try {
+        clearAllTimers();
+        stopFrontCamera();
+        formCamError = '';
+        appState.phase = 'finished';
+        if (appState.activeSession) {
+          appState.activeSession.endedAt = new Date().toISOString();
+          const bpms = (appState.activeSession.hrSamples || []).map((s) => s.bpm);
+          if (bpms.length) {
+            appState.activeSession.avgHR = Math.round(bpms.reduce((a, b) => a + b, 0) / bpms.length);
+            appState.activeSession.maxHR = Math.max(...bpms);
+          }
+          sessionHistory.unshift(deepCopy(appState.activeSession));
+        }
+        saveData();
+        renderWorkoutStage();
+        renderHistoryView();
+        showToast('Workout session archived to JSON history', 'success');
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function jumpExercise(idx) {
+      stopFrontCamera();
+      clearAllTimers();
+      appState.exerciseIdx = idx;
+      appState.setIdx = 0;
+      appState.phase = 'ready';
+      appState.setElapsedSec = 0;
+      saveData();
+      renderWorkoutStage();
+    }
+
+    function startFreshSession() {
+      stopFrontCamera();
+      clearAllTimers();
+      resetPoseSetStats();
+      appState.activeSession = createSession(appState.workout.title);
+      appState.exerciseIdx = 0;
+      appState.setIdx = 0;
+      appState.phase = 'ready';
+      appState.setElapsedSec = 0;
+      saveData();
+      renderWorkoutStage();
+      renderHistoryView();
+      switchTab('workout');
+      showToast('Started fresh session', 'info');
+    }
+
+    function toggleMediaMode() {
+      appState.mediaMode = appState.mediaMode === 'embed' ? 'thumbnail' : 'embed';
+      saveData();
+      renderWorkoutStage();
+    }
+
+    function toggleEmbedDomain() {
+      appState.embedDomain = appState.embedDomain === 'nocookie' ? 'standard' : 'nocookie';
+      saveData();
+      renderWorkoutStage();
+    }
+
+    function saveExerciseVideo(idx) {
+      const input = document.getElementById('video-url-input');
+      const id = parseYouTubeId(input?.value || '');
+      if (!id) {
+        showToast('Enter a valid YouTube URL or 11-char video ID', 'error');
+        return;
+      }
+      if (appState.workout.exercises[idx]) {
+        appState.workout.exercises[idx].youtubeVideoId = id;
+        saveData();
+        renderWorkoutStage();
+        showToast(`Saved video ID: ${id}`, 'success');
+      }
+    }
+
+    // ==================== RENDER WORKOUT STAGE ====================
+    function renderWorkoutStage() {
+      try {
+        const stage = document.getElementById('workout-stage');
+        if (!stage) return;
+
+        if (appState.phase === 'finished') {
+          const latest = sessionHistory[0] || appState.activeSession || { sets: [], hrSamples: [] };
+          stage.className = 'grid-2col';
+          stage.innerHTML = `
+            <div class="card" style="max-width:720px; width:100%; margin:24px auto; text-align:center; padding:32px;">
+              <div class="pill pill-active" style="margin-bottom:10px;">Session Complete</div>
+              <h2 style="margin:0; font-size:30px;">${escapeHTML(latest.title || appState.workout.title)}</h2>
+              <div class="kpi-grid" style="max-width:480px; margin:20px auto;">
+                <div class="kpi-box"><div class="kpi-label">Logged Sets</div><div class="kpi-val">${latest.sets?.length || 0}</div></div>
+                <div class="kpi-box"><div class="kpi-label">Avg HR</div><div class="kpi-val">${latest.avgHR || '--'}</div></div>
+                <div class="kpi-box"><div class="kpi-label">HR Logs</div><div class="kpi-val">${latest.hrSamples?.length || 0}</div></div>
+              </div>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-emerald" onclick="exportHistoryJSON()">Download Updated JSON</button>
+                <button class="btn btn-sky" onclick="startFreshSession()">Start New Workout</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        stage.className = 'grid-2col grid-player';
+        const exercises = appState.workout.exercises || [];
+        const ex = exercises[appState.exerciseIdx] || DEFAULT_WORKOUT.exercises[0];
+        const isActive = appState.phase === 'active';
+        const isRest = appState.phase === 'rest';
+        const nextStep = getNextStep();
+        const previewEx = isRest && nextStep ? nextStep.exercise : ex;
+        const previewIdx = isRest && nextStep ? nextStep.exIdx : appState.exerciseIdx;
+        const vidId = parseYouTubeId(previewEx.youtubeVideoId);
+        const watchUrl = vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://www.youtube.com/@TheoryOfMotion';
+        const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
+        const embedSrc = getEmbedSrc(vidId);
+
+        const camBtnHTML = `
+          <button
+            type="button"
+            class="cam-toggle-btn ${appState.formCamEnabled ? 'enabled' : ''}"
+            aria-pressed="${appState.formCamEnabled ? 'true' : 'false'}"
+            onclick="toggleFormCam()"
+            title="Opt-in front camera mirror during active sets">
+            <span>${appState.formCamEnabled ? '●' : '○'}</span>
+            <span>Form Cam: ${appState.formCamEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+          <button
+            type="button"
+            class="cam-toggle-btn ${appState.poseOverlayEnabled ? 'enabled' : ''}"
+            aria-pressed="${appState.poseOverlayEnabled ? 'true' : 'false'}"
+            onclick="togglePoseOverlay()"
+            title="Opt-in MediaPipe Pose skeleton and cues">
+            <span>${appState.poseOverlayEnabled ? '◈' : '◇'}</span>
+            <span>Pose Overlay: ${appState.poseOverlayEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        `;
+
+        const leftHTML = isRest ? `
+          <div class="card video-box rest-mode">
+            <div class="video-header">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="pill pill-rest">Rest Period • ${fmtSec(appState.restRemainingSec)}</span>
+                <strong style="font-size:13px;">${nextStep ? 'Next: ' : 'Current: '}${escapeHTML(previewEx.name)}</strong>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm ${appState.mediaMode === 'thumbnail' ? 'btn-sky' : ''}" onclick="toggleMediaMode()">
+                  ${appState.mediaMode === 'embed' ? 'Show Thumbnail' : 'Try Embed'}
+                </button>
+                <button class="btn btn-sm" onclick="toggleEmbedDomain()">
+                  ${appState.embedDomain === 'nocookie' ? 'nocookie' : 'youtube.com'}
+                </button>
+              </div>
+            </div>
+
+            <div class="aspect-16-9">
+              ${appState.mediaMode === 'embed' && embedSrc ? `
+                <iframe
+                  src="${embedSrc}"
+                  title="${escapeHTML(previewEx.name)}"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen></iframe>
+              ` : `
+                <a class="thumb-overlay" href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="background-image:url('${thumbUrl}')">
+                  <div class="thumb-scrim"></div>
+                  <div class="thumb-content">
+                    <div class="play-circle">▶</div>
+                    <div style="font-size:14px; font-weight:800;">Open Demo on YouTube (Error 153 Safe)</div>
+                    <div style="font-size:11px; color:#cbd5e1;">${escapeHTML(previewEx.channel || 'Theory of Motion Exercise Library')}</div>
+                  </div>
+                </a>
+              `}
+            </div>
+
+            <div class="video-footer">
+              <a class="btn btn-sm" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Open Watch Link</a>
+              <input id="video-url-input" type="text" value="${escapeHTML(previewEx.youtubeVideoId || '')}" placeholder="YouTube URL or 11-char ID" style="flex:1; min-width:170px;" />
+              <button class="btn btn-sm btn-sky" onclick="saveExerciseVideo(${previewIdx})">Save ID</button>
+            </div>
+          </div>
+        ` : `
+          <div class="card focus-stage ${isActive ? 'active-mode' : ''}">
+            <div class="stage-top">
+              <span class="pill ${isActive ? 'pill-active' : 'pill-ready'}">
+                ${isActive ? 'Set In Progress • Video Hidden' : 'Ready • Video Shown on Rest'}
+              </span>
+              <span style="font-size:12px; color:var(--text-muted); font-weight:700;">
+                Exercise ${appState.exerciseIdx + 1}/${exercises.length} • Set ${appState.setIdx + 1}/${ex.sets || 1}
+              </span>
+            </div>
+
+            <div class="focus-center">
+              <div class="focus-channel">${escapeHTML(ex.channel || 'Strength Exercise')}</div>
+              <h2 class="focus-title">${escapeHTML(ex.name)}</h2>
+              ${isActive && appState.formCamEnabled ? `
+                <div class="cam-wrapper" style="margin-bottom:14px;">
+                  <div id="form-cam-status" class="cam-overlay-badge">Starting mirror...</div>
+                  <div id="pose-status-badge" class="cam-overlay-badge" style="left:auto; right:10px; color:#7dd3fc; border-color:rgba(56,189,248,0.5);">Pose: ${escapeHTML(appState.poseOverlayEnabled ? poseStatus : 'OFF')}</div>
+                  <video id="form-cam-video" class="cam-video" autoplay playsinline muted></video>
+                  <canvas id="form-cam-canvas" class="cam-canvas ${appState.poseOverlayEnabled ? '' : 'hidden'}"></canvas>
+                  <div id="form-cam-error" class="cam-error-box hidden"></div>
+                  ${appState.poseOverlayEnabled ? `
+                    <div class="cam-hud-bar">
+                      <span id="pose-cue-text" class="cam-cue-text ${lastPoseCueGood ? 'good' : ''}">${escapeHTML(lastPoseCue)}</span>
+                      <span style="color:#cbd5e1; font-weight:800;">Est. Reps: <span id="pose-suggested-reps">${poseStats.suggestedReps}</span></span>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+              <div class="focus-metrics">
+                <div>
+                  <div class="metric-label">${isActive ? 'Elapsed' : 'Rest Target'}</div>
+                  <div id="active-elapsed-timer" class="metric-big" style="color:${isActive ? '#6ee7b7' : '#7dd3fc'};">
+                    ${isActive ? fmtSec(appState.setElapsedSec) : fmtSec(ex.restSeconds || 60)}
+                  </div>
+                </div>
+                <div class="divider-v"></div>
+                <div>
+                  <div class="metric-label">Live HR</div>
+                  <div id="stage-live-hr" class="metric-big" style="color:#fda4af;">${currentBPM || '--'}</div>
+                </div>
+              </div>
+              <div style="font-size:13px; color:#cbd5e1; max-width:540px; margin:0 auto;">
+                ${escapeHTML(ex.notes || '')}
+              </div>
+            </div>
+
+            <div class="action-row">
+              ${isActive
+                ? `<button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>`
+                : `<button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>`
+              }
+              ${camBtnHTML}
+            </div>
+          </div>
+        `;
+
+        const loggedSets = appState.activeSession?.sets || [];
+        const hrSamples = appState.activeSession?.hrSamples || [];
+
+        const rightHTML = `
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div>
+                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">${escapeHTML(appState.workout.title)}</div>
+                  <h3 style="margin:2px 0 0; font-size:20px;">${escapeHTML(ex.name)}</h3>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">
+                    ${isRest ? 'Rest Left' : isActive ? 'Set Time' : 'Rest'}
+                  </div>
+                  <div id="rest-countdown-timer" style="font-size:24px; font-weight:900; font-variant-numeric:tabular-nums; color:${isRest ? '#fcd34d' : '#7dd3fc'};">
+                    ${isRest ? fmtSec(appState.restRemainingSec) : isActive ? fmtSec(appState.setElapsedSec) : `${ex.restSeconds || 60}s`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi-box"><div class="kpi-label">Target Reps</div><div class="kpi-val">${escapeHTML(ex.targetReps)}</div></div>
+                <div class="kpi-box"><div class="kpi-label">Weight</div><div class="kpi-val" style="color:#7dd3fc;">${escapeHTML(ex.targetWeight)}</div></div>
+                <div class="kpi-box"><div class="kpi-label">Sets</div><div class="kpi-val">${appState.setIdx + 1} / ${ex.sets || 1}</div></div>
+              </div>
+
+              <div class="log-box ${isRest ? 'rest-highlight' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:${isRest ? '#fcd34d' : 'var(--text-muted)'};">
+                    ${isRest ? 'Log Completed Set (Ready)' : 'Actual Reps & Weight (Unlocks on Rest)'}
+                  </div>
+                  ${isRest && poseStats.suggestedReps > 0 ? `
+                    <button type="button" class="btn btn-sm btn-sky" onclick="applySuggestedReps()">Apply ${poseStats.suggestedReps} Est. Reps</button>
+                  ` : ''}
+                </div>
+                <div class="form-2col">
+                  <div>
+                    <label class="field-label" for="actual-reps-input">Actual Reps</label>
+                    <input id="actual-reps-input" type="text" value="${escapeHTML(ex.targetReps)}" ${isRest ? '' : 'disabled'} />
+                  </div>
+                  <div>
+                    <label class="field-label" for="actual-weight-input">Actual Weight</label>
+                    <input id="actual-weight-input" type="text" value="${escapeHTML(ex.targetWeight)}" ${isRest ? '' : 'disabled'} />
+                  </div>
+                </div>
+                <div style="margin-top:10px;">
+                  ${isRest
+                    ? `<button class="btn btn-emerald btn-lg" onclick="saveSetAndAdvance()">${nextStep ? 'Save Set &amp; Next →' : 'Save Set &amp; Finish Workout'}</button>`
+                    : isActive
+                      ? `<div class="action-row"><button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>${camBtnHTML}</div>`
+                      : `<div class="action-row"><button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>${camBtnHTML}</div>`
+                  }
+                </div>
+              </div>
+
+              <div class="spark-card">
+                <div>
+                  <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">5s HR Log</div>
+                  <div style="font-size:13px; font-weight:800; color:#fda4af;"><span id="hr-sample-count">${hrSamples.length}</span> samples</div>
+                </div>
+                <svg class="spark-svg" viewBox="0 0 100 36" preserveAspectRatio="none" aria-label="Heart rate sparkline">
+                  <polyline id="hr-sparkline-polyline" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="" />
+                </svg>
+              </div>
+
+              <div class="set-history-list">
+                ${loggedSets.length ? loggedSets.slice().reverse().map((s) => `
+                  <div class="set-row">
+                    <span><strong>${escapeHTML(s.exercise)}</strong> • Set ${s.set}</span>
+                    <span style="color:#6ee7b7; font-weight:700;">${escapeHTML(s.actualReps)} reps @ ${escapeHTML(s.actualWeight)}</span>
+                  </div>
+                `).join('') : `<div style="font-size:11px; color:var(--text-muted); padding:6px;">No sets logged yet.</div>`}
+              </div>
+            </div>
+
+            <div>
+              <div class="queue-strip">
+                ${exercises.map((item, idx) => {
+                  const cls = idx === appState.exerciseIdx ? 'active' : idx < appState.exerciseIdx ? 'done' : '';
+                  return `<button class="queue-chip ${cls}" onclick="jumpExercise(${idx})">${idx + 1}. ${escapeHTML(item.name)}</button>`;
+                }).join('')}
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button class="btn btn-sm" onclick="finishWorkoutSession()">Finish &amp; Save Session</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        stage.innerHTML = leftHTML + rightHTML;
+        updateSparkline();
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    // ==================== AI COACH & JSON ====================
+    function syncCoachEditor() {
+      const editor = document.getElementById('coach-json-editor');
+      if (editor) editor.value = JSON.stringify(appState.workout, null, 2);
+    }
+
+    function loadJSONIntoPlayer() {
+      try {
+        const raw = document.getElementById('coach-json-editor')?.value || '';
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.exercises) || !parsed.exercises.length) {
+          throw new Error('JSON must contain a non-empty exercises array.');
+        }
+        stopFrontCamera();
+        clearAllTimers();
+        resetPoseSetStats();
+        appState.workout = parsed;
+        appState.exerciseIdx = 0;
+        appState.setIdx = 0;
+        appState.phase = 'ready';
+        appState.setElapsedSec = 0;
+        appState.activeSession = createSession(parsed.title);
+        saveData();
+        renderWorkoutStage();
+        renderHistoryView();
+        switchTab('workout');
+        showToast('Workout loaded into player', 'success');
+      } catch (err) {
+        showToast('JSON error: ' + err.message, 'error');
+      }
+    }
+
+    function resetDefaultWorkout() {
+      stopFrontCamera();
+      clearAllTimers();
+      resetPoseSetStats();
+      appState.workout = deepCopy(DEFAULT_WORKOUT);
+      appState.exerciseIdx = 0;
+      appState.setIdx = 0;
+      appState.phase = 'ready';
+      appState.activeSession = createSession(appState.workout.title);
+      saveData();
+      syncCoachEditor();
+      renderWorkoutStage();
+      showToast('Restored default workout', 'info');
+    }
+
+    async function generateWorkoutWithGemini() {
+      const btn = document.getElementById('btn-generate-coach');
+      try {
+        const keyInput = document.getElementById('gemini-api-key');
+        const apiKey = (keyInput?.value || '').trim();
+        if (apiKey) localStorage.setItem(STORAGE_KEYS.apiKey, apiKey);
+        if (!apiKey) {
+          showToast('Enter a Gemini API key or edit the JSON directly', 'error');
+          return;
+        }
+        const prompt = (document.getElementById('coach-prompt')?.value || '').trim() || 'Balanced strength session';
+        if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Return valid JSON only with { "title": string, "exercises": [ { "name": string, "channel": string, "youtubeVideoId": string, "sets": number, "targetReps": string, "targetWeight": string, "restSeconds": number, "notes": string } ] }. Requirements: ${prompt}`
+            }]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const plan = JSON.parse(text);
+        if (!Array.isArray(plan.exercises) || !plan.exercises.length) throw new Error('Invalid workout plan');
+
+        const editor = document.getElementById('coach-json-editor');
+        if (editor) editor.value = JSON.stringify(plan, null, 2);
+        stopFrontCamera();
+        clearAllTimers();
+        resetPoseSetStats();
+        appState.workout = plan;
+        appState.exerciseIdx = 0;
+        appState.setIdx = 0;
+        appState.phase = 'ready';
+        appState.activeSession = createSession(plan.title);
+        saveData();
+        renderWorkoutStage();
+        switchTab('workout');
+        showToast('AI workout generated & loaded', 'success');
+      } catch (err) {
+        showToast('Coach error: ' + (err.message || err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Generate Workout with AI'; }
+      }
+    }
+
+    // ==================== DATA / JSON HISTORY ====================
+    function importAndMergeJSON(event) {
+      try {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(String(e.target?.result || '{}'));
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.sessions) ? parsed.sessions : []);
+            const seen = new Set(sessionHistory.map((s) => s.id));
+            let added = 0;
+            incoming.forEach((s) => {
+              if (!s || !s.id || !seen.has(s.id)) {
+                sessionHistory.push(s);
+                if (s?.id) seen.add(s.id);
+                added++;
+              }
+            });
+            saveData();
+            renderHistoryView();
+            showToast(`Merged ${added} session(s)`, 'success');
+          } catch (err) {
+            showToast('Invalid JSON: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function exportHistoryJSON() {
+      try {
+        const payload = {
+          app: 'PulseLift',
+          exportedAt: new Date().toISOString(),
+          activeSession: appState.activeSession,
+          sessions: sessionHistory
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pulselift-history-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON exported', 'success');
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    function clearAllHistory() {
+      sessionHistory = [];
+      saveData();
+      renderHistoryView();
+      showToast('History cleared', 'info');
+    }
+
+    function renderHistoryView() {
+      try {
+        const sCount = document.getElementById('hist-session-count');
+        const aSets = document.getElementById('hist-active-sets');
+        const hrLogs = document.getElementById('hist-hr-logs');
+        const list = document.getElementById('history-list');
+        if (sCount) sCount.textContent = String(sessionHistory.length);
+        if (aSets) aSets.textContent = String(appState.activeSession?.sets?.length || 0);
+        if (hrLogs) hrLogs.textContent = String(appState.activeSession?.hrSamples?.length || 0);
+        if (!list) return;
+
+        if (!sessionHistory.length) {
+          list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:16px; text-align:center;">No archived sessions yet.</div>`;
+          return;
+        }
+        list.innerHTML = sessionHistory.map((s) => `
+          <div class="set-row" style="padding:10px 12px;">
+            <div>
+              <div style="font-size:13px; font-weight:700;">${escapeHTML(s.title || 'Workout')}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${escapeHTML((s.startedAt || '').slice(0, 16).replace('T', ' '))}</div>
+            </div>
+            <div style="text-align:right; font-size:11px;">
+              <div><strong>${s.sets?.length || 0}</strong> sets</div>
+              <div style="color:#fda4af;">Avg ${s.avgHR || '--'} / Max ${s.maxHR || '--'} bpm</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('pagehide', () => stopFrontCamera());
+    window.addEventListener('beforeunload', () => stopFrontCamera());
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadSavedData();
+        syncCoachEditor();
+        start5sHRLogger();
+        renderWorkoutStage();
+        renderHistoryView();
+        syncFormCamForPhase();
+      } catch (err) {
+        showErrorBanner(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
