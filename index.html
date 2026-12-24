@@ -320,6 +320,7 @@
       overflow: hidden;
     }
     .aspect-16-9 > iframe,
+    .aspect-16-9 > video,
     .aspect-16-9 > .thumb-overlay {
       position: absolute;
       inset: 0;
@@ -580,6 +581,78 @@
       min-width: 180px;
     }
 
+    /* AI Coach Exercise Viewer & Bottom Calendar */
+    .coach-ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .coach-ex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .coach-carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .coach-video-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      background: #020617;
+    }
+    .coach-metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .coach-calendar-card {
+      margin-top: 16px;
+    }
+    .coach-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .coach-cal-day {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      min-height: 76px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .coach-cal-day.rest { opacity: 0.65; }
+    .coach-cal-day.selected {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 1px var(--sky);
+    }
+    .coach-cal-date { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+    .coach-cal-title { font-size: 11px; font-weight: 700; line-height: 1.25; }
+
     /* Toast */
     #toast-container {
       position: fixed;
@@ -662,25 +735,65 @@
             <div>
               <h2 style="margin:0; font-size:18px;">AI Coach Planner (Gemini)</h2>
               <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
-                Enter your Gemini API key and adjustment prompt to generate a structured workout JSON, or edit directly on the right.
+                Generate a single workout or multi-week plan via Gemini, preview exercises in List or Carousel view, or edit JSON on the right.
               </p>
             </div>
 
-            <div>
-              <label class="field-label" for="gemini-api-key">Gemini API Key (saved locally in browser)</label>
-              <input id="gemini-api-key" type="password" placeholder="AIza..." autocomplete="off" />
+            <div class="form-2col">
+              <div>
+                <label class="field-label" for="gemini-api-key">Gemini API Key (saved locally)</label>
+                <input id="gemini-api-key" type="password" placeholder="AIza..." autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="coach-plan-scope">Plan Scope</label>
+                <select id="coach-plan-scope">
+                  <option value="single">Single Workout</option>
+                  <option value="multi">Multi-Week Plan</option>
+                </select>
+              </div>
             </div>
 
             <div>
               <label class="field-label" for="coach-prompt">Workout Goals / Adjustments</label>
-              <textarea id="coach-prompt" rows="4" placeholder="e.g., Lower body & glutes with cable and dumbbell work, 60s rest, keep Standing Cable Hip Abduction first."></textarea>
+              <textarea id="coach-prompt" rows="3" placeholder="e.g., 3-week upper/lower hypertrophy with cable & dumbbell work, or single push day."></textarea>
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="btn-generate-coach" class="btn btn-emerald" style="flex:1;" onclick="generateWorkoutWithGemini()">
-                Generate Workout with AI
+                Generate with AI
               </button>
+              <button class="btn" onclick="loadSampleMultiWeekPlan()">2-Week Sample</button>
               <button class="btn" onclick="resetDefaultWorkout()">Reset Default</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border-soft); padding-top:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0; font-size:14px;" id="coach-day-heading">Day Preview</h3>
+                  <div style="font-size:11px; color:var(--text-muted);" id="coach-day-meta">0 exercises</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button id="coach-view-list-btn" type="button" class="btn btn-sm btn-sky" onclick="setCoachViewMode('list')">List</button>
+                  <button id="coach-view-carousel-btn" type="button" class="btn btn-sm" onclick="setCoachViewMode('carousel')">Carousel</button>
+                </div>
+              </div>
+
+              <div id="coach-list-view" class="coach-ex-list"></div>
+
+              <div id="coach-carousel-view" class="hidden">
+                <div class="coach-carousel-nav">
+                  <button type="button" class="btn btn-sm" onclick="cycleCoachExercise(-1)">← Prev</button>
+                  <span id="coach-carousel-counter" style="font-size:11px; color:var(--text-muted); font-weight:700;">Exercise 0 of 0</span>
+                  <button type="button" class="btn btn-sm" onclick="cycleCoachExercise(1)">Next →</button>
+                </div>
+                <div class="aspect-16-9" id="coach-video-stage" style="border-radius:12px;"></div>
+                <div style="margin-top:10px; font-size:15px; font-weight:800;" id="coach-ex-title">No exercise</div>
+                <div class="coach-metrics-3">
+                  <div class="kpi-box"><div class="kpi-label">Sets</div><div class="kpi-val" id="coach-ex-sets">--</div></div>
+                  <div class="kpi-box"><div class="kpi-label">Reps</div><div class="kpi-val" id="coach-ex-reps">--</div></div>
+                  <div class="kpi-box"><div class="kpi-label">Weight</div><div class="kpi-val" style="color:#7dd3fc;" id="coach-ex-weight">--</div></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -688,13 +801,28 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div>
                 <h3 style="margin:0; font-size:15px;">Workout Plan JSON Editor</h3>
-                <div style="font-size:11px; color:var(--text-muted);">Edit exercises, sets, weights, restSeconds, or youtubeVideoId</div>
+                <div style="font-size:11px; color:var(--text-muted);">Edit single workout or multi-week days, sets, weights, restSeconds, or videoUrl</div>
               </div>
               <button class="btn btn-sm" onclick="syncCoachEditor()">Reload Active</button>
             </div>
-            <textarea id="coach-json-editor" rows="13" spellcheck="false" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:#6ee7b7;"></textarea>
-            <button class="btn btn-sky btn-lg" onclick="loadJSONIntoPlayer()">Load Into Player</button>
+            <textarea id="coach-json-editor" rows="16" spellcheck="false" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:#6ee7b7;"></textarea>
+            <button class="btn btn-sky btn-lg" onclick="loadJSONIntoPlayer()">Load Selected Day Into Player</button>
           </div>
+        </div>
+
+        <!-- Bottom-half calendar: only rendered for non-single / multi-week plans -->
+        <div id="coach-calendar-card" class="card coach-calendar-card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0; font-size:16px;">Multi-Week Schedule Calendar</h3>
+              <div style="font-size:11px; color:var(--text-muted);">Click any day to preview its workout above.</div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); width:auto;">
+              <span>Start Date (optional)</span>
+              <input id="coach-start-date" type="date" style="width:auto;" onchange="updateCoachStartDate(this.value)" />
+            </label>
+          </div>
+          <div id="coach-calendar-grid" class="coach-cal-grid"></div>
         </div>
       </section>
 
@@ -782,8 +910,9 @@
       showErrorBanner(event?.reason?.message || event?.reason || 'Unhandled async error');
     });
 
-    // ==================== DEFAULT WORKOUT ====================
+    // ==================== DEFAULT WORKOUT & MULTI-WEEK SAMPLE ====================
     const DEFAULT_WORKOUT = {
+      type: 'single',
       title: 'Theory of Motion — Lower Body & Stability',
       exercises: [
         {
@@ -819,6 +948,66 @@
       ]
     };
 
+    const SAMPLE_MULTI_WEEK_PLAN = {
+      type: 'multi_week',
+      title: '2-Week Strength & Stability Block',
+      weeks: 2,
+      startDate: '',
+      days: [
+        {
+          label: 'Lower A',
+          isRest: false,
+          exercises: [
+            { name: 'Standing Cable Hip Abduction', channel: 'Theory of Motion', youtubeVideoId: '0rf28TxiZ8Y', sets: 3, targetReps: '12-15', targetWeight: '10 kg', restSeconds: 60, notes: 'Keep pelvis level.' },
+            { name: 'Dumbbell Goblet Squat', channel: 'Theory of Motion', youtubeVideoId: 'MeIiIdhvXT4', sets: 3, targetReps: '10-12', targetWeight: '20 kg', restSeconds: 75, notes: 'Brace trunk.' }
+          ]
+        },
+        { label: 'Rest', isRest: true, exercises: [] },
+        {
+          label: 'Upper A',
+          isRest: false,
+          exercises: [
+            { name: 'Cable Face Pull', channel: 'Theory of Motion', youtubeVideoId: 'rep-qVOkqgk', sets: 3, targetReps: '15', targetWeight: '12.5 kg', restSeconds: 60, notes: 'External rotation.' }
+          ]
+        },
+        { label: 'Rest', isRest: true, exercises: [] },
+        {
+          label: 'Full Body',
+          isRest: false,
+          exercises: [
+            { name: 'Dumbbell Goblet Squat', channel: 'Theory of Motion', youtubeVideoId: 'MeIiIdhvXT4', sets: 3, targetReps: '10', targetWeight: '22 kg', restSeconds: 75, notes: 'Steady tempo.' }
+          ]
+        },
+        { label: 'Mobility', isRest: true, exercises: [] },
+        { label: 'Rest', isRest: true, exercises: [] },
+        {
+          label: 'Lower B',
+          isRest: false,
+          exercises: [
+            { name: 'Standing Cable Hip Abduction', channel: 'Theory of Motion', youtubeVideoId: '0rf28TxiZ8Y', sets: 4, targetReps: '12', targetWeight: '12.5 kg', restSeconds: 60, notes: 'Controlled return.' }
+          ]
+        },
+        { label: 'Rest', isRest: true, exercises: [] },
+        {
+          label: 'Upper B',
+          isRest: false,
+          exercises: [
+            { name: 'Cable Face Pull', channel: 'Theory of Motion', youtubeVideoId: 'rep-qVOkqgk', sets: 4, targetReps: '15', targetWeight: '15 kg', restSeconds: 60, notes: 'Pause at peak.' }
+          ]
+        },
+        { label: 'Rest', isRest: true, exercises: [] },
+        {
+          label: 'Conditioning',
+          isRest: false,
+          exercises: [
+            { name: 'Dumbbell Goblet Squat', channel: 'Theory of Motion', youtubeVideoId: 'MeIiIdhvXT4', sets: 3, targetReps: '12', targetWeight: '24 kg', restSeconds: 60, notes: 'Crisp reps.' }
+          ]
+        },
+        { label: 'Rest', isRest: true, exercises: [] },
+        { label: 'Rest', isRest: true, exercises: [] }
+      ]
+    };
+
     const STORAGE_KEYS = {
       state: 'pulselift_state_v5',
       history: 'pulselift_history_v5',
@@ -838,7 +1027,11 @@
       embedDomain: 'nocookie', // 'nocookie' | 'standard'
       formCamEnabled: false,
       poseOverlayEnabled: true,
-      activeSession: null
+      activeSession: null,
+      coachPlan: null,
+      coachViewMode: 'list', // 'list' | 'carousel'
+      coachDayIdx: 0,
+      coachExerciseIdx: 0
     };
 
     let sessionHistory = [];
@@ -866,7 +1059,7 @@
 
     let poseLandmarker = null;
     let poseInitPromise = null;
-    let poseStatus = 'Idle'; // 'Idle' | 'Loading...' | 'Ready' | 'Fallback (Offline/Blocked)'
+    let poseStatus = 'Idle';
     let poseRafId = null;
     let lastPoseVideoTime = -1;
     let lastCueMs = 0;
@@ -983,6 +1176,10 @@
             appState.formCamEnabled = Boolean(parsed.formCamEnabled);
             appState.poseOverlayEnabled = parsed.poseOverlayEnabled !== undefined ? Boolean(parsed.poseOverlayEnabled) : true;
             appState.activeSession = parsed.activeSession || createSession(parsed.workout.title);
+            appState.coachPlan = parsed.coachPlan || null;
+            appState.coachViewMode = parsed.coachViewMode === 'carousel' ? 'carousel' : 'list';
+            appState.coachDayIdx = Math.max(0, Number(parsed.coachDayIdx) || 0);
+            appState.coachExerciseIdx = Math.max(0, Number(parsed.coachExerciseIdx) || 0);
           }
         }
       } catch (_) {}
@@ -1013,7 +1210,11 @@
           embedDomain: appState.embedDomain,
           formCamEnabled: appState.formCamEnabled,
           poseOverlayEnabled: appState.poseOverlayEnabled,
-          activeSession: appState.activeSession
+          activeSession: appState.activeSession,
+          coachPlan: appState.coachPlan,
+          coachViewMode: appState.coachViewMode,
+          coachDayIdx: appState.coachDayIdx,
+          coachExerciseIdx: appState.coachExerciseIdx
         }));
       } catch (_) {}
     }
@@ -1028,7 +1229,10 @@
           if (sec) sec.classList.toggle('hidden', name !== tab);
           if (btn) btn.classList.toggle('active', name === tab);
         });
-        if (tab === 'coach') syncCoachEditor();
+        if (tab === 'coach') {
+          syncCoachEditor();
+          renderCoachTab();
+        }
         if (tab === 'history') renderHistoryView();
         if (tab === 'workout' && appState.phase === 'active' && appState.formCamEnabled) {
           syncFormCamForPhase();
@@ -2003,28 +2207,217 @@
       }
     }
 
-    // ==================== AI COACH & JSON ====================
+    // ==================== AI COACH (LIST, CAROUSEL & MULTI-WEEK CALENDAR) ====================
+    function getCoachPlan() {
+      if (appState.coachPlan && Array.isArray(appState.coachPlan.days) && appState.coachPlan.days.length) {
+        return appState.coachPlan;
+      }
+      return {
+        type: 'single',
+        title: appState.workout?.title || DEFAULT_WORKOUT.title,
+        startDate: '',
+        days: [{
+          label: 'Active Session',
+          isRest: false,
+          exercises: deepCopy(appState.workout?.exercises || DEFAULT_WORKOUT.exercises)
+        }]
+      };
+    }
+
+    function isMultiWeekPlan(plan) {
+      return Boolean(plan && plan.type !== 'single' && Array.isArray(plan.days) && plan.days.length > 1);
+    }
+
+    function setCoachViewMode(mode) {
+      appState.coachViewMode = mode === 'carousel' ? 'carousel' : 'list';
+      saveData();
+      renderCoachTab();
+    }
+
+    function cycleCoachExercise(delta) {
+      const plan = getCoachPlan();
+      const day = plan.days[appState.coachDayIdx] || plan.days[0];
+      const len = day?.exercises?.length || 0;
+      if (!len) return;
+      appState.coachExerciseIdx = (appState.coachExerciseIdx + delta + len) % len;
+      saveData();
+      renderCoachTab();
+    }
+
+    function selectCoachDay(dayIdx) {
+      const plan = getCoachPlan();
+      if (!plan.days[dayIdx]) return;
+      appState.coachDayIdx = dayIdx;
+      appState.coachExerciseIdx = 0;
+      saveData();
+      renderCoachTab();
+    }
+
+    function updateCoachStartDate(dateStr) {
+      const plan = getCoachPlan();
+      plan.startDate = dateStr || '';
+      appState.coachPlan = plan;
+      saveData();
+      renderCoachTab();
+    }
+
+    function buildVideoPreviewHTML(ex) {
+      const vidId = parseYouTubeId(ex?.youtubeVideoId || ex?.videoUrl || '');
+      if (vidId) {
+        const src = getEmbedSrc(vidId);
+        return `<iframe src="${src}" title="${escapeHTML(ex.name || 'Exercise')}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+      const rawUrl = String(ex?.videoUrl || '').trim();
+      if (rawUrl && /\.(mp4|webm)(\?|$)/i.test(rawUrl)) {
+        return `<video src="${escapeHTML(rawUrl)}" controls playsinline></video>`;
+      }
+      return `<div class="coach-video-fallback">No embedded video for this exercise.<br/>Add youtubeVideoId or videoUrl in JSON to preview.</div>`;
+    }
+
+    function renderCoachTab() {
+      const plan = getCoachPlan();
+      const multi = isMultiWeekPlan(plan);
+      const days = plan.days || [];
+      appState.coachDayIdx = Math.max(0, Math.min(appState.coachDayIdx, days.length - 1));
+      const day = days[appState.coachDayIdx] || { label: 'Session', exercises: [] };
+      const exercises = day.exercises || [];
+      appState.coachExerciseIdx = Math.max(0, Math.min(appState.coachExerciseIdx, Math.max(0, exercises.length - 1)));
+
+      const scopeEl = document.getElementById('coach-plan-scope');
+      if (scopeEl) scopeEl.value = multi ? 'multi' : 'single';
+
+      const headingEl = document.getElementById('coach-day-heading');
+      const metaEl = document.getElementById('coach-day-meta');
+      if (headingEl) headingEl.textContent = `${plan.title || 'Plan'} — ${day.label || `Day ${appState.coachDayIdx + 1}`}`;
+      if (metaEl) metaEl.textContent = day.isRest ? 'Rest / recovery day' : `${exercises.length} exercise(s)`;
+
+      const listBtn = document.getElementById('coach-view-list-btn');
+      const carBtn = document.getElementById('coach-view-carousel-btn');
+      const listView = document.getElementById('coach-list-view');
+      const carView = document.getElementById('coach-carousel-view');
+
+      if (listBtn) listBtn.className = `btn btn-sm ${appState.coachViewMode === 'list' ? 'btn-sky' : ''}`;
+      if (carBtn) carBtn.className = `btn btn-sm ${appState.coachViewMode === 'carousel' ? 'btn-sky' : ''}`;
+      if (listView) listView.classList.toggle('hidden', appState.coachViewMode !== 'list');
+      if (carView) carView.classList.toggle('hidden', appState.coachViewMode !== 'carousel');
+
+      if (listView) {
+        listView.innerHTML = exercises.length
+          ? exercises.map((ex, i) => `
+              <div class="coach-ex-row">
+                <div><strong>${i + 1}. ${escapeHTML(ex.name || 'Exercise')}</strong></div>
+                <div style="color:var(--text-muted); font-weight:700;">${escapeHTML(ex.sets || 3)} sets × ${escapeHTML(ex.targetReps || ex.reps || '10')} @ ${escapeHTML(ex.targetWeight || ex.weight || 'BW')}</div>
+              </div>
+            `).join('')
+          : `<div style="font-size:12px; color:var(--text-muted); padding:8px;">Rest day — no exercises scheduled.</div>`;
+      }
+
+      const ex = exercises[appState.coachExerciseIdx];
+      const counterEl = document.getElementById('coach-carousel-counter');
+      const stageEl = document.getElementById('coach-video-stage');
+      const titleEl = document.getElementById('coach-ex-title');
+      const setsEl = document.getElementById('coach-ex-sets');
+      const repsEl = document.getElementById('coach-ex-reps');
+      const weightEl = document.getElementById('coach-ex-weight');
+
+      if (counterEl) counterEl.textContent = exercises.length ? `Exercise ${appState.coachExerciseIdx + 1} of ${exercises.length}` : 'Exercise 0 of 0';
+      if (stageEl) stageEl.innerHTML = buildVideoPreviewHTML(ex);
+      if (titleEl) titleEl.textContent = ex ? (ex.name || 'Exercise') : 'Rest Day';
+      if (setsEl) setsEl.textContent = ex ? String(ex.sets ?? '--') : '--';
+      if (repsEl) repsEl.textContent = ex ? String(ex.targetReps ?? ex.reps ?? '--') : '--';
+      if (weightEl) weightEl.textContent = ex ? String(ex.targetWeight ?? ex.weight ?? '--') : '--';
+
+      const calCard = document.getElementById('coach-calendar-card');
+      const calGrid = document.getElementById('coach-calendar-grid');
+      const startInput = document.getElementById('coach-start-date');
+      if (calCard) calCard.classList.toggle('hidden', !multi);
+      if (startInput) startInput.value = plan.startDate || '';
+
+      if (multi && calGrid) {
+        const base = plan.startDate ? new Date(`${plan.startDate}T00:00:00`) : null;
+        const hasValidBase = base && !Number.isNaN(base.getTime());
+        calGrid.innerHTML = days.map((d, idx) => {
+          let dateText = `Day ${idx + 1}`;
+          if (hasValidBase) {
+            const dt = new Date(base);
+            dt.setDate(base.getDate() + idx);
+            dateText = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          }
+          const sel = idx === appState.coachDayIdx ? 'selected' : '';
+          const rest = d.isRest ? 'rest' : '';
+          return `
+            <button type="button" class="coach-cal-day ${sel} ${rest}" onclick="selectCoachDay(${idx})">
+              <span class="coach-cal-date">${escapeHTML(dateText)}</span>
+              <span class="coach-cal-title">${escapeHTML(d.label || (d.isRest ? 'Rest' : 'Workout'))}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function loadSampleMultiWeekPlan() {
+      const currentStart = document.getElementById('coach-start-date')?.value || '';
+      const plan = deepCopy(SAMPLE_MULTI_WEEK_PLAN);
+      plan.startDate = currentStart;
+      appState.coachPlan = plan;
+      appState.coachDayIdx = 0;
+      appState.coachExerciseIdx = 0;
+      saveData();
+      syncCoachEditor();
+      renderCoachTab();
+      showToast('Loaded 2-week sample plan', 'success');
+    }
+
     function syncCoachEditor() {
       const editor = document.getElementById('coach-json-editor');
-      if (editor) editor.value = JSON.stringify(appState.workout, null, 2);
+      if (!editor) return;
+      const plan = getCoachPlan();
+      editor.value = JSON.stringify(isMultiWeekPlan(plan) ? plan : appState.workout, null, 2);
     }
 
     function loadJSONIntoPlayer() {
       try {
         const raw = document.getElementById('coach-json-editor')?.value || '';
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.exercises) || !parsed.exercises.length) {
-          throw new Error('JSON must contain a non-empty exercises array.');
+
+        let targetWorkout = null;
+        if (Array.isArray(parsed.days) && parsed.days.length) {
+          parsed.type = parsed.days.length > 1 ? 'multi_week' : 'single';
+          appState.coachPlan = parsed;
+          const chosenDay = parsed.days[appState.coachDayIdx] || parsed.days.find((d) => !d.isRest && d.exercises?.length) || parsed.days[0];
+          const dayExercises = Array.isArray(chosenDay?.exercises) ? chosenDay.exercises : [];
+          if (!dayExercises.length) {
+            throw new Error('Selected day has no exercises — pick a workout day on the calendar.');
+          }
+          targetWorkout = {
+            type: parsed.type,
+            title: `${parsed.title || 'Plan'} — ${chosenDay.label || `Day ${appState.coachDayIdx + 1}`}`,
+            exercises: dayExercises
+          };
+        } else if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length) {
+          parsed.type = 'single';
+          appState.coachPlan = {
+            type: 'single',
+            title: parsed.title || 'Single Workout',
+            startDate: '',
+            days: [{ label: 'Session', isRest: false, exercises: parsed.exercises }]
+          };
+          appState.coachDayIdx = 0;
+          targetWorkout = parsed;
+        } else {
+          throw new Error('JSON must contain a non-empty exercises array or days array.');
         }
+
         stopFrontCamera();
         clearAllTimers();
         resetPoseSetStats();
-        appState.workout = parsed;
+        appState.workout = targetWorkout;
         appState.exerciseIdx = 0;
         appState.setIdx = 0;
+        appState.coachExerciseIdx = 0;
         appState.phase = 'ready';
         appState.setElapsedSec = 0;
-        appState.activeSession = createSession(parsed.title);
+        appState.activeSession = createSession(targetWorkout.title);
         saveData();
         renderWorkoutStage();
         renderHistoryView();
@@ -2040,12 +2433,16 @@
       clearAllTimers();
       resetPoseSetStats();
       appState.workout = deepCopy(DEFAULT_WORKOUT);
+      appState.coachPlan = null;
+      appState.coachDayIdx = 0;
+      appState.coachExerciseIdx = 0;
       appState.exerciseIdx = 0;
       appState.setIdx = 0;
       appState.phase = 'ready';
       appState.activeSession = createSession(appState.workout.title);
       saveData();
       syncCoachEditor();
+      renderCoachTab();
       renderWorkoutStage();
       showToast('Restored default workout', 'info');
     }
@@ -2060,15 +2457,19 @@
           showToast('Enter a Gemini API key or edit the JSON directly', 'error');
           return;
         }
+        const scope = document.getElementById('coach-plan-scope')?.value === 'multi' ? 'multi' : 'single';
+        const startDate = document.getElementById('coach-start-date')?.value || '';
         const prompt = (document.getElementById('coach-prompt')?.value || '').trim() || 'Balanced strength session';
         if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+
+        const schemaPrompt = scope === 'multi'
+          ? 'Return valid JSON only: { "type": "multi_week", "title": string, "weeks": number, "days": [ { "label": string, "isRest": boolean, "exercises": [ { "name": string, "channel": string, "youtubeVideoId": string, "sets": number, "targetReps": string, "targetWeight": string, "restSeconds": number, "notes": string } ] } ] }.'
+          : 'Return valid JSON only: { "type": "single", "title": string, "exercises": [ { "name": string, "channel": string, "youtubeVideoId": string, "sets": number, "targetReps": string, "targetWeight": string, "restSeconds": number, "notes": string } ] }.';
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
         const payload = {
           contents: [{
-            parts: [{
-              text: `Return valid JSON only with { "title": string, "exercises": [ { "name": string, "channel": string, "youtubeVideoId": string, "sets": number, "targetReps": string, "targetWeight": string, "restSeconds": number, "notes": string } ] }. Requirements: ${prompt}`
-            }]
+            parts: [{ text: `${schemaPrompt} Requirements: ${prompt}` }]
           }],
           generationConfig: { responseMimeType: 'application/json' }
         };
@@ -2082,26 +2483,55 @@
         const data = await res.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const plan = JSON.parse(text);
-        if (!Array.isArray(plan.exercises) || !plan.exercises.length) throw new Error('Invalid workout plan');
 
-        const editor = document.getElementById('coach-json-editor');
-        if (editor) editor.value = JSON.stringify(plan, null, 2);
+        if (scope === 'multi' && Array.isArray(plan.days) && plan.days.length) {
+          plan.type = 'multi_week';
+          plan.startDate = startDate;
+          appState.coachPlan = plan;
+          appState.coachDayIdx = 0;
+          appState.coachExerciseIdx = 0;
+          const firstWorkoutDay = plan.days.find((d) => !d.isRest && d.exercises?.length) || plan.days[0];
+          if (firstWorkoutDay?.exercises?.length) {
+            appState.workout = {
+              type: 'multi_week',
+              title: `${plan.title || 'Multi-Week Plan'} — ${firstWorkoutDay.label || 'Day 1'}`,
+              exercises: firstWorkoutDay.exercises
+            };
+          }
+        } else {
+          const exList = Array.isArray(plan.exercises) && plan.exercises.length
+            ? plan.exercises
+            : (plan.days?.[0]?.exercises || []);
+          if (!exList.length) throw new Error('Invalid workout plan');
+          plan.type = 'single';
+          plan.exercises = exList;
+          appState.workout = plan;
+          appState.coachPlan = {
+            type: 'single',
+            title: plan.title || 'Single Workout',
+            startDate: '',
+            days: [{ label: 'Session', isRest: false, exercises: exList }]
+          };
+          appState.coachDayIdx = 0;
+          appState.coachExerciseIdx = 0;
+        }
+
         stopFrontCamera();
         clearAllTimers();
         resetPoseSetStats();
-        appState.workout = plan;
         appState.exerciseIdx = 0;
         appState.setIdx = 0;
         appState.phase = 'ready';
-        appState.activeSession = createSession(plan.title);
+        appState.activeSession = createSession(appState.workout.title);
         saveData();
+        syncCoachEditor();
+        renderCoachTab();
         renderWorkoutStage();
-        switchTab('workout');
-        showToast('AI workout generated & loaded', 'success');
+        showToast('AI plan generated', 'success');
       } catch (err) {
         showToast('Coach error: ' + (err.message || err), 'error');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Generate Workout with AI'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Generate with AI'; }
       }
     }
 
@@ -2209,6 +2639,7 @@
         syncCoachEditor();
         start5sHRLogger();
         renderWorkoutStage();
+        renderCoachTab();
         renderHistoryView();
         syncFormCamForPhase();
       } catch (err) {
