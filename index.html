@@ -249,7 +249,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
     }
     .focus-stage.active-mode { border-color: rgba(16, 185, 129, 0.45); }
     .focus-stage.rest-mode { border-color: rgba(245, 158, 11, 0.45); }
@@ -279,10 +279,10 @@
 
     .focus-center {
       text-align: center;
-      padding: 10px 0;
+      padding: 6px 0;
     }
     .focus-channel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
-    .focus-title { font-size: clamp(24px, 3.4vw, 38px); font-weight: 900; margin: 6px 0 18px; line-height: 1.15; }
+    .focus-title { font-size: clamp(22px, 3vw, 34px); font-weight: 900; margin: 4px 0 12px; line-height: 1.15; }
 
     .focus-metrics {
       display: flex;
@@ -290,18 +290,19 @@
       justify-content: center;
       gap: 24px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
-    .metric-big { font-size: clamp(40px, 5vw, 58px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
-    .metric-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
-    .divider-v { width: 1px; height: 52px; background: var(--border-soft); }
+    .metric-big { font-size: clamp(36px, 4.6vw, 52px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+    .metric-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .divider-v { width: 1px; height: 48px; background: var(--border-soft); }
 
-    /* Rest Video Preview */
+    /* Pre-Set Video & Rest Replay Stage */
     .video-box {
       padding: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      height: 100%;
     }
     .video-header {
       background: var(--bg-deep);
@@ -321,12 +322,32 @@
       overflow: hidden;
     }
     .aspect-16-9 > iframe,
-    .aspect-16-9 > .thumb-overlay {
+    .aspect-16-9 > video,
+    .aspect-16-9 > img,
+    .aspect-16-9 > .thumb-overlay,
+    .aspect-16-9 > .empty-replay {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
+    }
+    .replay-video {
+      object-fit: cover;
+      transform: scaleX(-1);
+      -webkit-transform: scaleX(-1);
+      background: #020617;
+    }
+    .empty-replay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      gap: 8px;
     }
     .thumb-overlay {
       display: flex;
@@ -353,14 +374,14 @@
       padding: 16px;
     }
     .play-circle {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 999px;
       background: #dc2626;
       display: grid;
       place-items: center;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-      font-size: 24px;
+      font-size: 22px;
     }
     .video-footer {
       background: var(--bg-deep);
@@ -370,6 +391,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      margin-top: auto;
     }
 
     /* Right Panel */
@@ -661,12 +683,28 @@
       flex-direction: column;
       gap: 6px;
     }
+    .week-cal-cell.is-today {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
     .week-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--text-muted);
       letter-spacing: 0.04em;
+    }
+    .today-tag {
+      background: var(--amber);
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9px;
+      font-weight: 900;
     }
     .week-cal-chip {
       width: 100%;
@@ -810,7 +848,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
               <h3 style="margin:0; font-size:16px;">Weekly Calendar</h3>
-              <div style="font-size:11px; color:var(--text-muted);">Click any scheduled workout to edit or load it into the Workout Player.</div>
+              <div style="font-size:11px; color:var(--text-muted);">Click any scheduled workout to load it into the Workout Player. Today is highlighted in your local timezone.</div>
             </div>
             <div style="font-size:12px; color:#7dd3fc; font-weight:700;">Showing Week <span id="cal-week-num">1</span> targets</div>
           </div>
@@ -905,6 +943,19 @@
     // ==================== DEFAULT WORKOUTS ====================
     const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+    function getLocalDayOfWeekShort() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const shortDay = new Intl.DateTimeFormat('en-US', {
+          weekday: 'short',
+          timeZone: tz || undefined
+        }).format(new Date());
+        if (WEEK_DAYS.includes(shortDay)) return shortDay;
+      } catch (_) {}
+      const idx = new Date().getDay(); // 0=Sun..6=Sat
+      return idx === 0 ? 'Sun' : WEEK_DAYS[idx - 1];
+    }
+
     const DEFAULT_WORKOUT = {
       id: 'w_default_lower',
       title: 'Lower Body & Stability',
@@ -944,8 +995,8 @@
     };
 
     const STORAGE_KEYS = {
-      state: 'pulselift_state_v6',
-      history: 'pulselift_history_v6'
+      state: 'pulselift_state_v7',
+      history: 'pulselift_history_v7'
     };
 
     // ==================== STATE ====================
@@ -979,6 +1030,13 @@
     let formCamError = '';
     let formCamStarting = false;
 
+    // Recorded Form Cam + Pose overlay clip state for Rest playback
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedClipUrl = '';
+    let recordedSnapshotUrl = '';
+    let captureCompositeRafId = null;
+
     // MediaPipe Pose Landmarker state
     const POSE_CDN_ESM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
     const POSE_WASM_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
@@ -998,6 +1056,7 @@
     let lastCueMs = 0;
     let lastPoseCue = 'Align full body in frame for live cues';
     let lastPoseCueGood = false;
+    let latestLandmarks = null;
     let poseStats = {
       suggestedReps: 0,
       repPhase: 'neutral',
@@ -1050,13 +1109,14 @@
       return match ? match[1] : '';
     }
 
+    // Non-looping embed URL (no loop=1, no playlist param)
     function getEmbedSrc(videoId) {
       const id = parseYouTubeId(videoId);
       if (!id) return '';
       const host = appState.embedDomain === 'standard'
         ? 'https://www.youtube.com/embed/'
         : 'https://www.youtube-nocookie.com/embed/';
-      return `${host}${encodeURIComponent(id)}?autoplay=0&loop=1&playlist=${encodeURIComponent(id)}&rel=0&playsinline=1`;
+      return `${host}${encodeURIComponent(id)}?autoplay=0&loop=0&rel=0&playsinline=1`;
     }
 
     function getNextStep() {
@@ -1104,7 +1164,6 @@
         if (reps < max) {
           reps += 1;
         } else {
-          // Hit max rep: increase weight by 10% (minimum +2.5kg, rounded to nearest 2.5kg) and reset reps
           const rawIncrease = weight > 0 ? weight * 0.10 : 2.5;
           const steppedIncrease = Math.max(2.5, Math.round(rawIncrease / 2.5) * 2.5);
           weight = Math.round((weight + steppedIncrease) / 2.5) * 2.5;
@@ -1371,6 +1430,7 @@
         };
       });
 
+      clearRecordedClip();
       stopFrontCamera();
       clearAllTimers();
       resetPoseSetStats();
@@ -1401,11 +1461,17 @@
       if (weekNumEl) weekNumEl.textContent = String(appState.progressionWeek);
       if (!calEl) return;
 
+      const todayDay = getLocalDayOfWeekShort();
+
       calEl.innerHTML = WEEK_DAYS.map((day) => {
+        const isToday = day === todayDay;
         const matches = appState.savedWorkouts.filter((w) => Array.isArray(w.days) && w.days.includes(day));
         return `
-          <div class="week-cal-cell">
-            <div class="week-cal-head">${day}</div>
+          <div class="week-cal-cell ${isToday ? 'is-today' : ''}">
+            <div class="week-cal-head">
+              <span>${day}</span>
+              ${isToday ? `<span class="today-tag">Today</span>` : ''}
+            </div>
             ${matches.length
               ? matches.map((w) => `
                   <button type="button" class="week-cal-chip" onclick="loadWorkoutIntoPlayerById('${escapeHTML(w.id)}')" title="Click to load into Workout Player">
@@ -1632,6 +1698,95 @@
       poly.setAttribute('points', pts.join(' '));
     }
 
+    // ==================== RECORDED FORM CAM + POSE CLIP ====================
+    function clearRecordedClip() {
+      if (recordedClipUrl) {
+        try { URL.revokeObjectURL(recordedClipUrl); } catch (_) {}
+        recordedClipUrl = '';
+      }
+      recordedSnapshotUrl = '';
+      recordedChunks = [];
+    }
+
+    function stopCompositeRecorder() {
+      if (captureCompositeRafId !== null) {
+        cancelAnimationFrame(captureCompositeRafId);
+        captureCompositeRafId = null;
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      mediaRecorder = null;
+    }
+
+    function startCompositeRecorder(videoEl) {
+      stopCompositeRecorder();
+      clearRecordedClip();
+      if (!videoEl || typeof MediaRecorder === 'undefined') return;
+
+      try {
+        const width = videoEl.videoWidth || 640;
+        const height = videoEl.videoHeight || 360;
+        const compCanvas = document.createElement('canvas');
+        compCanvas.width = width;
+        compCanvas.height = height;
+        const ctx = compCanvas.getContext('2d');
+        if (!ctx || typeof compCanvas.captureStream !== 'function') return;
+
+        const drawFrame = () => {
+          if (!formCamStream || appState.phase !== 'active') return;
+          if (videoEl.readyState >= 2) {
+            ctx.drawImage(videoEl, 0, 0, width, height);
+            if (appState.poseOverlayEnabled && Array.isArray(latestLandmarks) && latestLandmarks.length) {
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+              ctx.lineWidth = Math.max(2, Math.round(width / 220));
+              for (const [i, j] of POSE_CONNECTIONS) {
+                const a = latestLandmarks[i], b = latestLandmarks[j];
+                if (!a || !b || (a.visibility ?? 0) < 0.4 || (b.visibility ?? 0) < 0.4) continue;
+                ctx.beginPath();
+                ctx.moveTo(a.x * width, a.y * height);
+                ctx.lineTo(b.x * width, b.y * height);
+                ctx.stroke();
+              }
+              ctx.fillStyle = '#10b981';
+              for (let i = 11; i <= 32; i++) {
+                const p = latestLandmarks[i];
+                if (!p || (p.visibility ?? 0) < 0.4) continue;
+                ctx.beginPath();
+                ctx.arc(p.x * width, p.y * height, Math.max(3, Math.round(width / 140)), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          captureCompositeRafId = requestAnimationFrame(drawFrame);
+        };
+        captureCompositeRafId = requestAnimationFrame(drawFrame);
+
+        const stream = compCanvas.captureStream(20);
+        const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+        const mimeType = mimeTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        recordedChunks = [];
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          try {
+            recordedSnapshotUrl = compCanvas.toDataURL('image/jpeg', 0.8);
+          } catch (_) {}
+          if (recordedChunks.length) {
+            const blob = new Blob(recordedChunks, { type: mediaRecorder?.mimeType || 'video/webm' });
+            recordedClipUrl = URL.createObjectURL(blob);
+            if (appState.phase === 'rest') renderWorkoutStage();
+          }
+        };
+        mediaRecorder.start(500);
+      } catch (_) {
+        mediaRecorder = null;
+      }
+    }
+
     // ==================== MEDIAPIPE POSE & FORM CAM ====================
     function stopPoseLoop(clearCanvas = true) {
       if (poseRafId !== null) {
@@ -1639,6 +1794,7 @@
         poseRafId = null;
       }
       lastPoseVideoTime = -1;
+      latestLandmarks = null;
       if (clearCanvas) {
         const canvas = document.getElementById('form-cam-canvas');
         const ctx = canvas?.getContext?.('2d');
@@ -1654,6 +1810,7 @@
         framesAnalyzed: 0,
         visibilityOk: false
       };
+      latestLandmarks = null;
       lastPoseCue = 'Align full body in frame for live cues';
       lastPoseCueGood = false;
       lastCueMs = 0;
@@ -1861,6 +2018,7 @@
           try {
             const res = poseLandmarker.detectForVideo(videoEl, performance.now());
             const lm = res?.landmarks?.[0] || null;
+            latestLandmarks = lm;
             drawPoseOverlay(canvasEl, videoEl, lm);
             analyzePoseLandmarks(lm, exName);
             updatePoseHudUI();
@@ -1911,6 +2069,7 @@
 
     function stopFrontCamera() {
       try {
+        stopCompositeRecorder();
         stopPoseLoop(true);
         if (formCamStream) {
           formCamStream.getTracks().forEach((track) => {
@@ -1951,6 +2110,7 @@
         if (videoEl) {
           videoEl.srcObject = formCamStream;
           await videoEl.play().catch(() => {});
+          startCompositeRecorder(videoEl);
         }
         if (appState.poseOverlayEnabled) {
           startPoseLoop();
@@ -1981,7 +2141,7 @@
       if (statusEl) {
         if (formCamStarting) statusEl.textContent = 'Starting mirror...';
         else if (formCamError) statusEl.textContent = 'Camera unavailable';
-        else if (formCamStream) statusEl.textContent = 'Form Cam • Mirrored';
+        else if (formCamStream) statusEl.textContent = 'Form Cam • Recording';
         else statusEl.textContent = 'Form Cam Ready';
       }
       if (badgeEl) {
@@ -2039,6 +2199,7 @@
     function startSet() {
       try {
         clearAllTimers();
+        clearRecordedClip();
         stopFrontCamera();
         resetPoseSetStats();
         formCamError = '';
@@ -2119,6 +2280,7 @@
           loggedAt: new Date().toISOString()
         });
 
+        clearRecordedClip();
         clearAllTimers();
         resetPoseSetStats();
         const next = getNextStep();
@@ -2140,6 +2302,7 @@
 
     function finishWorkoutSession() {
       try {
+        clearRecordedClip();
         clearAllTimers();
         stopFrontCamera();
         formCamError = '';
@@ -2163,6 +2326,7 @@
     }
 
     function jumpExercise(idx) {
+      clearRecordedClip();
       stopFrontCamera();
       clearAllTimers();
       appState.exerciseIdx = idx;
@@ -2174,6 +2338,7 @@
     }
 
     function startFreshSession() {
+      clearRecordedClip();
       stopFrontCamera();
       clearAllTimers();
       resetPoseSetStats();
@@ -2216,6 +2381,14 @@
       }
     }
 
+    function replayRecordedClip() {
+      const vid = document.getElementById('rest-replay-video');
+      if (vid) {
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+      }
+    }
+
     // ==================== RENDER WORKOUT STAGE ====================
     function renderWorkoutStage() {
       try {
@@ -2248,10 +2421,8 @@
         const ex = exercises[appState.exerciseIdx] || DEFAULT_WORKOUT.exercises[0];
         const isActive = appState.phase === 'active';
         const isRest = appState.phase === 'rest';
-        const nextStep = getNextStep();
-        const previewEx = isRest && nextStep ? nextStep.exercise : ex;
-        const previewIdx = isRest && nextStep ? nextStep.exIdx : appState.exerciseIdx;
-        const vidId = parseYouTubeId(previewEx.youtubeVideoId);
+        const isReady = appState.phase === 'ready';
+        const vidId = parseYouTubeId(ex.youtubeVideoId);
         const watchUrl = vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://www.youtube.com/@TheoryOfMotion';
         const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
         const embedSrc = getEmbedSrc(vidId);
@@ -2277,105 +2448,145 @@
           </button>
         `;
 
-        const leftHTML = isRest ? `
-          <div class="card video-box rest-mode">
-            <div class="video-header">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="pill pill-rest">Rest Period • ${fmtSec(appState.restRemainingSec)}</span>
-                <strong style="font-size:13px;">${nextStep ? 'Next: ' : 'Current: '}${escapeHTML(previewEx.name)}</strong>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-sm ${appState.mediaMode === 'thumbnail' ? 'btn-sky' : ''}" onclick="toggleMediaMode()">
-                  ${appState.mediaMode === 'embed' ? 'Show Thumbnail' : 'Try Embed'}
-                </button>
-                <button class="btn btn-sm" onclick="toggleEmbedDomain()">
-                  ${appState.embedDomain === 'nocookie' ? 'nocookie' : 'youtube.com'}
-                </button>
-              </div>
-            </div>
+        let leftHTML = '';
 
-            <div class="aspect-16-9">
-              ${appState.mediaMode === 'embed' && embedSrc ? `
-                <iframe
-                  src="${embedSrc}"
-                  title="${escapeHTML(previewEx.name)}"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen></iframe>
-              ` : `
-                <a class="thumb-overlay" href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="background-image:url('${thumbUrl}')">
-                  <div class="thumb-scrim"></div>
-                  <div class="thumb-content">
-                    <div class="play-circle">▶</div>
-                    <div style="font-size:14px; font-weight:800;">Open Demo on YouTube (Error 153 Safe)</div>
-                    <div style="font-size:11px; color:#cbd5e1;">${escapeHTML(previewEx.channel || 'Theory of Motion Exercise Library')}</div>
+        if (isRest) {
+          leftHTML = `
+            <div class="card video-box rest-mode">
+              <div class="video-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="pill pill-rest">Rest Replay • ${fmtSec(appState.restRemainingSec)}</span>
+                  <strong style="font-size:13px;">Recorded Set + Pose Overlay</strong>
+                </div>
+                ${recordedClipUrl ? `<button class="btn btn-sm btn-sky" onclick="replayRecordedClip()">Replay Clip</button>` : ''}
+              </div>
+
+              <div class="aspect-16-9">
+                ${recordedClipUrl ? `
+                  <video id="rest-replay-video" class="replay-video" src="${recordedClipUrl}" controls playsinline autoplay></video>
+                ` : recordedSnapshotUrl ? `
+                  <img src="${recordedSnapshotUrl}" alt="Recorded set snapshot" style="object-fit:cover;" />
+                ` : `
+                  <div class="empty-replay">
+                    <div style="font-weight:800; color:var(--text-main);">No recorded Form Cam clip for this set</div>
+                    <div>Enable <strong>Form Cam</strong> before starting a set to record video + pose overlay for rest playback.</div>
                   </div>
-                </a>
-              `}
-            </div>
+                `}
+              </div>
 
-            <div class="video-footer">
-              <a class="btn btn-sm" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Open Watch Link</a>
-              <input id="video-url-input" type="text" value="${escapeHTML(previewEx.youtubeVideoId || '')}" placeholder="YouTube URL or 11-char ID" style="flex:1; min-width:170px;" />
-              <button class="btn btn-sm btn-sky" onclick="saveExerciseVideo(${previewIdx})">Save ID</button>
+              <div class="video-footer">
+                <span style="font-size:11px; color:var(--text-muted);">
+                  Est. Reps: <strong style="color:#6ee7b7;">${poseStats.suggestedReps}</strong>
+                  ${poseStats.cues.length ? ` • Cue: ${escapeHTML(poseStats.cues[poseStats.cues.length - 1])}` : ''}
+                </span>
+              </div>
             </div>
-          </div>
-        ` : `
-          <div class="card focus-stage ${isActive ? 'active-mode' : ''}">
-            <div class="stage-top">
-              <span class="pill ${isActive ? 'pill-active' : 'pill-ready'}">
-                ${isActive ? 'Set In Progress • Video Hidden' : 'Ready • Video Shown on Rest'}
-              </span>
-              <span style="font-size:12px; color:var(--text-muted); font-weight:700;">
-                Exercise ${appState.exerciseIdx + 1}/${exercises.length} • Set ${appState.setIdx + 1}/${ex.sets || 1}
-              </span>
-            </div>
+          `;
+        } else if (isReady) {
+          leftHTML = `
+            <div class="card video-box">
+              <div class="video-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="pill pill-ready">Pre-Set Demo</span>
+                  <strong style="font-size:13px;">${escapeHTML(ex.name)}</strong>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm ${appState.mediaMode === 'thumbnail' ? 'btn-sky' : ''}" onclick="toggleMediaMode()">
+                    ${appState.mediaMode === 'embed' ? 'Show Thumbnail' : 'Try Embed'}
+                  </button>
+                  <button class="btn btn-sm" onclick="toggleEmbedDomain()">
+                    ${appState.embedDomain === 'nocookie' ? 'nocookie' : 'youtube.com'}
+                  </button>
+                </div>
+              </div>
 
-            <div class="focus-center">
-              <div class="focus-channel">${escapeHTML(ex.channel || 'Strength Exercise')}</div>
-              <h2 class="focus-title">${escapeHTML(ex.name)}</h2>
-              ${isActive && appState.formCamEnabled ? `
-                <div class="cam-wrapper" style="margin-bottom:14px;">
-                  <div id="form-cam-status" class="cam-overlay-badge">Starting mirror...</div>
-                  <div id="pose-status-badge" class="cam-overlay-badge" style="left:auto; right:10px; color:#7dd3fc; border-color:rgba(56,189,248,0.5);">Pose: ${escapeHTML(appState.poseOverlayEnabled ? poseStatus : 'OFF')}</div>
-                  <video id="form-cam-video" class="cam-video" autoplay playsinline muted></video>
-                  <canvas id="form-cam-canvas" class="cam-canvas ${appState.poseOverlayEnabled ? '' : 'hidden'}"></canvas>
-                  <div id="form-cam-error" class="cam-error-box hidden"></div>
-                  ${appState.poseOverlayEnabled ? `
-                    <div class="cam-hud-bar">
-                      <span id="pose-cue-text" class="cam-cue-text ${lastPoseCueGood ? 'good' : ''}">${escapeHTML(lastPoseCue)}</span>
-                      <span style="color:#cbd5e1; font-weight:800;">Est. Reps: <span id="pose-suggested-reps">${poseStats.suggestedReps}</span></span>
+              <div class="aspect-16-9">
+                ${appState.mediaMode === 'embed' && embedSrc ? `
+                  <iframe
+                    src="${embedSrc}"
+                    title="${escapeHTML(ex.name)}"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen></iframe>
+                ` : `
+                  <a class="thumb-overlay" href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="background-image:url('${thumbUrl}')">
+                    <div class="thumb-scrim"></div>
+                    <div class="thumb-content">
+                      <div class="play-circle">▶</div>
+                      <div style="font-size:14px; font-weight:800;">Watch Demo Before Set (No Loop)</div>
+                      <div style="font-size:11px; color:#cbd5e1;">${escapeHTML(ex.channel || 'Exercise Demo')}</div>
                     </div>
-                  ` : ''}
+                  </a>
+                `}
+              </div>
+
+              <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
+                <div style="font-size:13px; color:#cbd5e1;">${escapeHTML(ex.notes || 'Review form before starting Set ' + (appState.setIdx + 1) + '.')}</div>
+                <div class="action-row">
+                  <button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>
+                  ${camBtnHTML}
                 </div>
-              ` : ''}
-              <div class="focus-metrics">
-                <div>
-                  <div class="metric-label">${isActive ? 'Elapsed' : 'Rest Target'}</div>
-                  <div id="active-elapsed-timer" class="metric-big" style="color:${isActive ? '#6ee7b7' : '#7dd3fc'};">
-                    ${isActive ? fmtSec(appState.setElapsedSec) : fmtSec(ex.restSeconds || 60)}
+              </div>
+
+              <div class="video-footer">
+                <a class="btn btn-sm" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Open Watch Link</a>
+                <input id="video-url-input" type="text" value="${escapeHTML(ex.youtubeVideoId || '')}" placeholder="YouTube URL or 11-char ID" style="flex:1; min-width:170px;" />
+                <button class="btn btn-sm btn-sky" onclick="saveExerciseVideo(${appState.exerciseIdx})">Save ID</button>
+              </div>
+            </div>
+          `;
+        } else {
+          // Active set
+          leftHTML = `
+            <div class="card focus-stage active-mode">
+              <div class="stage-top">
+                <span class="pill pill-active">Set In Progress</span>
+                <span style="font-size:12px; color:var(--text-muted); font-weight:700;">
+                  Exercise ${appState.exerciseIdx + 1}/${exercises.length} • Set ${appState.setIdx + 1}/${ex.sets || 1}
+                </span>
+              </div>
+
+              <div class="focus-center">
+                <div class="focus-channel">${escapeHTML(ex.channel || 'Strength Exercise')}</div>
+                <h2 class="focus-title">${escapeHTML(ex.name)}</h2>
+                ${appState.formCamEnabled ? `
+                  <div class="cam-wrapper" style="margin-bottom:14px;">
+                    <div id="form-cam-status" class="cam-overlay-badge">Starting mirror...</div>
+                    <div id="pose-status-badge" class="cam-overlay-badge" style="left:auto; right:10px; color:#7dd3fc; border-color:rgba(56,189,248,0.5);">Pose: ${escapeHTML(appState.poseOverlayEnabled ? poseStatus : 'OFF')}</div>
+                    <video id="form-cam-video" class="cam-video" autoplay playsinline muted></video>
+                    <canvas id="form-cam-canvas" class="cam-canvas ${appState.poseOverlayEnabled ? '' : 'hidden'}"></canvas>
+                    <div id="form-cam-error" class="cam-error-box hidden"></div>
+                    ${appState.poseOverlayEnabled ? `
+                      <div class="cam-hud-bar">
+                        <span id="pose-cue-text" class="cam-cue-text ${lastPoseCueGood ? 'good' : ''}">${escapeHTML(lastPoseCue)}</span>
+                        <span style="color:#cbd5e1; font-weight:800;">Est. Reps: <span id="pose-suggested-reps">${poseStats.suggestedReps}</span></span>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+                <div class="focus-metrics">
+                  <div>
+                    <div class="metric-label">Elapsed</div>
+                    <div id="active-elapsed-timer" class="metric-big" style="color:#6ee7b7;">${fmtSec(appState.setElapsedSec)}</div>
+                  </div>
+                  <div class="divider-v"></div>
+                  <div>
+                    <div class="metric-label">Live HR</div>
+                    <div id="stage-live-hr" class="metric-big" style="color:#fda4af;">${currentBPM || '--'}</div>
                   </div>
                 </div>
-                <div class="divider-v"></div>
-                <div>
-                  <div class="metric-label">Live HR</div>
-                  <div id="stage-live-hr" class="metric-big" style="color:#fda4af;">${currentBPM || '--'}</div>
+                <div style="font-size:13px; color:#cbd5e1; max-width:540px; margin:0 auto;">
+                  ${escapeHTML(ex.notes || '')}
                 </div>
               </div>
-              <div style="font-size:13px; color:#cbd5e1; max-width:540px; margin:0 auto;">
-                ${escapeHTML(ex.notes || '')}
+
+              <div class="action-row">
+                <button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>
+                ${camBtnHTML}
               </div>
             </div>
-
-            <div class="action-row">
-              ${isActive
-                ? `<button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>`
-                : `<button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>`
-              }
-              ${camBtnHTML}
-            </div>
-          </div>
-        `;
+          `;
+        }
 
         const loggedSets = appState.activeSession?.sets || [];
         const hrSamples = appState.activeSession?.hrSamples || [];
@@ -2425,10 +2636,10 @@
                 </div>
                 <div style="margin-top:10px;">
                   ${isRest
-                    ? `<button class="btn btn-emerald btn-lg" onclick="saveSetAndAdvance()">${nextStep ? 'Save Set &amp; Next →' : 'Save Set &amp; Finish Workout'}</button>`
+                    ? `<button class="btn btn-emerald btn-lg" onclick="saveSetAndAdvance()">Save Set &amp; Next →</button>`
                     : isActive
-                      ? `<div class="action-row"><button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>${camBtnHTML}</div>`
-                      : `<div class="action-row"><button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>${camBtnHTML}</div>`
+                      ? `<button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>`
+                      : `<button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>`
                   }
                 </div>
               </div>
@@ -2570,8 +2781,14 @@
     }
 
     // ==================== BOOTSTRAP ====================
-    window.addEventListener('pagehide', () => stopFrontCamera());
-    window.addEventListener('beforeunload', () => stopFrontCamera());
+    window.addEventListener('pagehide', () => {
+      stopFrontCamera();
+      clearRecordedClip();
+    });
+    window.addEventListener('beforeunload', () => {
+      stopFrontCamera();
+      clearRecordedClip();
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
