@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
-  <title>PulseLift — AI Strength Tracker & HRM-Pro</title>
+  <title>PulseLift — Strength Tracker & HRM-Pro</title>
   <style>
-    /* Self-contained dark slate design system (zero external CDN dependencies) */
     :root {
       --bg-base: #0f172a;
       --bg-deep: #0b1120;
@@ -36,13 +35,8 @@
       overflow-x: hidden;
     }
 
-    .app-shell {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Global Error Banner */
     #global-error-banner {
       display: none;
       background: #450a0a;
@@ -60,7 +54,6 @@
       gap: 12px;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -81,11 +74,7 @@
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 34px;
       height: 34px;
@@ -108,6 +97,7 @@
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border-soft);
+      flex-wrap: wrap;
     }
     .nav-btn {
       background: transparent;
@@ -127,12 +117,7 @@
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .hr-badge {
       display: inline-flex;
@@ -145,16 +130,8 @@
       min-width: 86px;
       justify-content: center;
     }
-    .hr-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: var(--rose);
-      display: inline-block;
-    }
-    .hr-dot.pulsing {
-      animation: pulseBeat 1s infinite ease-in-out;
-    }
+    .hr-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--rose); display: inline-block; }
+    .hr-dot.pulsing { animation: pulseBeat 1s infinite ease-in-out; }
     @keyframes pulseBeat {
       0%, 100% { transform: scale(1); opacity: 1; }
       20% { transform: scale(1.35); opacity: 0.85; }
@@ -163,7 +140,6 @@
     .hr-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .hr-unit { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
 
-    /* Buttons & Inputs */
     .btn {
       border: 1px solid var(--border);
       background: var(--bg-card);
@@ -209,7 +185,6 @@
     input:focus, textarea:focus, select:focus { border-color: var(--sky); }
     input:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Main Layout */
     main {
       flex: 1;
       width: 100%;
@@ -222,16 +197,11 @@
 
     .hidden { display: none !important; }
 
-    .grid-2col {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: stretch;
-    }
+    .grid-2col { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
     @media (min-width: 1024px) {
       .grid-player { grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); }
       .grid-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-editor { grid-template-columns: 280px minmax(0, 1fr); }
+      .grid-editor { grid-template-columns: 290px minmax(0, 1fr); }
     }
 
     .card {
@@ -242,25 +212,10 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     }
 
-    /* Active Set Focus Stage */
-    .focus-stage {
-      height: 100%;
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
+    .focus-stage { height: 100%; min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
     .focus-stage.active-mode { border-color: rgba(16, 185, 129, 0.45); }
     .focus-stage.rest-mode { border-color: rgba(245, 158, 11, 0.45); }
-
-    .stage-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     .pill {
       display: inline-flex;
@@ -277,33 +232,14 @@
     .pill-active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill-rest { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
 
-    .focus-center {
-      text-align: center;
-      padding: 6px 0;
-    }
-    .focus-channel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .focus-center { text-align: center; padding: 6px 0; }
     .focus-title { font-size: clamp(22px, 3vw, 34px); font-weight: 900; margin: 4px 0 12px; line-height: 1.15; }
-
-    .focus-metrics {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .focus-metrics { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
     .metric-big { font-size: clamp(36px, 4.6vw, 52px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
     .metric-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
     .divider-v { width: 1px; height: 48px; background: var(--border-soft); }
 
-    /* Pre-Set Video & Rest Replay Stage */
-    .video-box {
-      padding: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
+    .video-box { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 100%; }
     .video-header {
       background: var(--bg-deep);
       border-bottom: 1px solid var(--border-soft);
@@ -314,448 +250,83 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .aspect-16-9 {
-      position: relative;
-      width: 100%;
-      padding-bottom: 56.25%;
-      background: #020617;
-      overflow: hidden;
-    }
+    .aspect-16-9 { position: relative; width: 100%; padding-bottom: 56.25%; background: #020617; overflow: hidden; }
     .aspect-16-9 > iframe,
     .aspect-16-9 > video,
     .aspect-16-9 > img,
     .aspect-16-9 > .thumb-overlay,
-    .aspect-16-9 > .empty-replay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .replay-video {
-      object-fit: cover;
-      transform: scaleX(-1);
-      -webkit-transform: scaleX(-1);
-      background: #020617;
-    }
-    .empty-replay {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-      gap: 8px;
-    }
-    .thumb-overlay {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #fff;
-      background-size: cover;
-      background-position: center;
-    }
-    .thumb-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.35));
-    }
-    .thumb-content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 16px;
-    }
-    .play-circle {
-      width: 60px;
-      height: 60px;
-      border-radius: 999px;
-      background: #dc2626;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-      font-size: 22px;
-    }
-    .video-footer {
-      background: var(--bg-deep);
-      border-top: 1px solid var(--border-soft);
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: auto;
-    }
+    .aspect-16-9 > .empty-replay { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .replay-video { object-fit: cover; transform: scaleX(-1); -webkit-transform: scaleX(-1); background: #020617; }
+    .empty-replay { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px; gap: 8px; }
+    .thumb-overlay { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: #fff; background-size: cover; background-position: center; }
+    .thumb-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.35)); }
+    .thumb-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; }
+    .play-circle { width: 60px; height: 60px; border-radius: 999px; background: #dc2626; display: grid; place-items: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); font-size: 22px; }
 
-    /* Right Panel */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .kpi-box {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .kpi-box { background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px; text-align: center; }
     .kpi-label { font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
     .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
 
-    .log-box {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 12px 0;
-    }
-    .log-box.rest-highlight {
-      background: rgba(245, 158, 11, 0.1);
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-    .form-2col {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-    label.field-label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
+    .log-box { background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 12px 0; }
+    .log-box.rest-highlight { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.45); }
+    .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    label.field-label { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
 
-    .spark-card {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-    }
+    .spark-card { background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
     .spark-svg { width: 100%; max-width: 220px; height: 36px; }
 
-    .queue-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-top: 10px;
-    }
-    .queue-chip {
-      flex-shrink: 0;
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      color: var(--text-muted);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .queue-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; }
+    .queue-chip { flex-shrink: 0; background: var(--bg-deep); border: 1px solid var(--border-soft); color: var(--text-muted); border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .queue-chip.active { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
-    .queue-chip.done { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
 
-    .set-history-list {
-      max-height: 150px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .set-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-    }
+    .set-history-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .set-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 8px; padding: 6px 10px; font-size: 11px; }
 
-    /* Form Cam Mirror & Pose Overlay Stage */
-    .cam-wrapper {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      min-height: 280px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #020617;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cam-video {
-      width: 100%;
-      height: 100%;
-      min-height: 280px;
-      max-height: 520px;
-      object-fit: cover;
-      transform: scaleX(-1);
-      -webkit-transform: scaleX(-1);
-      display: block;
-    }
-    .cam-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-      -webkit-transform: scaleX(-1);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .cam-overlay-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 3;
-      background: rgba(2, 6, 23, 0.78);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      backdrop-filter: blur(6px);
-    }
-    .cam-hud-bar {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      z-index: 3;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(2, 6, 23, 0.82);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 11px;
-      backdrop-filter: blur(6px);
-    }
-    .cam-cue-text {
-      color: #fde68a;
-      font-weight: 700;
-    }
-    .cam-cue-text.good { color: #6ee7b7; }
-    .cam-error-box {
-      padding: 18px;
-      text-align: center;
-      max-width: 440px;
-      color: #fecdd3;
-      background: rgba(69, 10, 10, 0.55);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      border-radius: 12px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .cam-toggle-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-deep);
-      color: var(--text-muted);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .cam-toggle-btn.enabled {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.5);
-    }
-    .action-row {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
-      flex-wrap: wrap;
-    }
-    .action-row > .btn-lg {
-      flex: 1;
-      min-width: 180px;
-    }
+    .cam-wrapper { position: relative; width: 100%; flex: 1; min-height: 280px; border-radius: 14px; overflow: hidden; background: #020617; border: 1px solid rgba(16, 185, 129, 0.45); display: flex; align-items: center; justify-content: center; }
+    .cam-video { width: 100%; height: 100%; min-height: 280px; max-height: 520px; object-fit: cover; transform: scaleX(-1); -webkit-transform: scaleX(-1); display: block; }
+    .cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); -webkit-transform: scaleX(-1); pointer-events: none; z-index: 2; }
+    .cam-overlay-badge { position: absolute; top: 10px; left: 10px; z-index: 3; background: rgba(2, 6, 23, 0.78); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(6px); }
+    .cam-error-box { padding: 18px; text-align: center; max-width: 440px; color: #fecdd3; background: rgba(69, 10, 10, 0.55); border: 1px solid rgba(248, 113, 113, 0.5); border-radius: 12px; font-size: 12px; line-height: 1.5; }
+    .cam-toggle-btn { border: 1px solid var(--border); background: var(--bg-deep); color: var(--text-muted); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: all 0.15s ease; }
+    .cam-toggle-btn.enabled { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+    .action-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+    .action-row > .btn-lg { flex: 1; min-width: 180px; }
 
-    /* Workout Editor Styles */
-    .editor-list-item {
-      width: 100%;
-      text-align: left;
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .editor-list-item.active {
-      border-color: var(--sky);
-      background: rgba(56, 189, 248, 0.12);
-    }
-    .day-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .day-pill {
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .day-pill.active {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.5);
-    }
-    .ex-editor-card {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .ex-editor-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-    }
-    .heuristic-badge {
-      font-size: 11px;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      padding: 6px 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .week-cal-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .week-cal-cell {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 10px;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .week-cal-cell.is-today {
-      border-color: var(--amber);
-      background: rgba(245, 158, 11, 0.1);
-      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
-    }
-    .week-cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-    }
-    .today-tag {
-      background: var(--amber);
-      color: #0f172a;
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 9px;
-      font-weight: 900;
-    }
-    .week-cal-chip {
-      width: 100%;
-      text-align: left;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .editor-list-item { width: 100%; text-align: left; background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; color: var(--text-main); cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .editor-list-item.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.12); }
+    .day-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-pill { background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .day-pill.active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+
+    .ex-editor-card { background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ex-editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
+    .heuristic-badge { font-size: 11px; color: #7dd3fc; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .checkbox-row { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: auto; accent-color: var(--sky); }
+
+    .week-cal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+    .week-cal-cell { background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; min-height: 92px; display: flex; flex-direction: column; gap: 6px; }
+    .week-cal-cell.is-today { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .week-cal-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .today-tag { background: var(--amber); color: #0f172a; border-radius: 999px; padding: 1px 6px; font-size: 9px; font-weight: 900; }
+    .week-cal-chip { width: 100%; text-align: left; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #e0f2fe; border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .week-cal-chip:hover { background: rgba(56, 189, 248, 0.24); }
 
-    /* Toast */
-    #toast-container {
-      position: fixed;
-      top: 62px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: min(92vw, 420px);
-      pointer-events: none;
-    }
-    .toast {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-    }
+    #toast-container { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 12px; padding: 10px 14px; font-size: 12px; font-weight: 700; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
     .toast.success { border-color: rgba(16, 185, 129, 0.6); color: #a7f3d0; }
     .toast.error { border-color: rgba(244, 63, 94, 0.65); color: #fecdd3; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Global Error Banner (never allows silent blank screen) -->
     <div id="global-error-banner" role="alert">
       <span id="global-error-text">An unexpected error occurred.</span>
       <button class="btn btn-sm" onclick="dismissErrorBanner()">Dismiss</button>
     </div>
 
-    <!-- Top Header Bar -->
     <header>
       <div class="header-inner">
         <div class="brand">
@@ -769,6 +340,7 @@
         <nav class="nav-tabs" aria-label="Primary Views">
           <button id="tab-workout" class="nav-btn active" onclick="switchTab('workout')">Workout Player</button>
           <button id="tab-coach" class="nav-btn" onclick="switchTab('coach')">Workout Editor</button>
+          <button id="tab-library" class="nav-btn" onclick="switchTab('library')">Exercise Library</button>
           <button id="tab-history" class="nav-btn" onclick="switchTab('history')">Data / JSON</button>
         </nav>
 
@@ -788,35 +360,34 @@
 
     <div id="toast-container" aria-live="polite"></div>
 
-    <!-- Main Views -->
     <main>
-      <!-- 1. WORKOUT PLAYER -->
       <section id="view-workout">
         <div id="workout-stage" class="grid-2col grid-player"></div>
       </section>
 
-      <!-- 2. WORKOUT EDITOR (Offline Heuristic Coach & Weekly Calendar) -->
       <section id="view-coach" class="hidden">
         <div class="grid-2col grid-editor">
-          <!-- Left: Workouts List -->
-          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <h2 style="margin:0; font-size:16px;">My Workouts</h2>
               <button class="btn btn-sm btn-emerald" onclick="createNewWorkout()">+ New</button>
             </div>
             <div id="editor-workouts-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <div style="border-top:1px solid var(--border-soft); padding-top:10px; margin-top:auto;">
-              <label class="field-label" for="progression-week-input">Offline Coach — Week #</label>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input id="progression-week-input" type="number" min="1" max="52" value="1" oninput="setProgressionWeek(this.value)" style="max-width:88px;" />
-                <span style="font-size:11px; color:var(--text-muted); line-height:1.3;">
-                  +1 rep/wk till max, then +10% weight (min 2.5 kg) &amp; reset reps
-                </span>
+
+            <div style="border-top:1px solid var(--border-soft); padding-top:12px; margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:12px; font-weight:800; color:#7dd3fc;">Offline Coaching Schedule</div>
+              <div>
+                <label class="field-label" for="coaching-start-date">Start Date (Required)</label>
+                <input id="coaching-start-date" type="date" onchange="updateCoachingSchedule('startDate', this.value)" />
               </div>
+              <div>
+                <label class="field-label" for="coaching-num-weeks">Number of Weeks (Required)</label>
+                <input id="coaching-num-weeks" type="number" min="1" max="52" value="4" oninput="updateCoachingSchedule('numWeeks', this.value)" />
+              </div>
+              <div id="coaching-week-summary" style="font-size:11px; color:var(--text-muted); line-height:1.35;"></div>
             </div>
           </div>
 
-          <!-- Right: Active Workout Editor -->
           <div class="card" style="display:flex; flex-direction:column; gap:14px;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px;">
               <div style="flex:1; min-width:220px;">
@@ -835,7 +406,7 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <h3 style="margin:0; font-size:15px;">Exercises</h3>
+              <h3 style="margin:0; font-size:15px;">Exercises (Referenced from Library)</h3>
               <button class="btn btn-sm btn-emerald" onclick="addExerciseToSelectedWorkout()">+ Add Exercise</button>
             </div>
 
@@ -843,7 +414,6 @@
           </div>
         </div>
 
-        <!-- Bottom: Weekly Calendar View -->
         <div class="card" style="margin-top:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
@@ -856,7 +426,21 @@
         </div>
       </section>
 
-      <!-- 3. DATA / JSON -->
+      <section id="view-library" class="hidden">
+        <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="margin:0; font-size:18px;">Exercise Library</h2>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
+                Define reusable exercises with a hidden GUID, per-side or total weight mode, reference flag, and scale factor.
+              </p>
+            </div>
+            <button class="btn btn-emerald" onclick="addLibraryExercise()">+ Add Exercise</button>
+          </div>
+          <div id="library-exercises-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
       <section id="view-history" class="hidden">
         <div class="grid-2col grid-split">
           <div class="card" style="display:flex; flex-direction:column; gap:12px;">
@@ -868,18 +452,9 @@
             </div>
 
             <div class="kpi-grid">
-              <div class="kpi-box">
-                <div class="kpi-label">Sessions</div>
-                <div id="hist-session-count" class="kpi-val">0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Active Sets</div>
-                <div id="hist-active-sets" class="kpi-val">0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">5s HR Logs</div>
-                <div id="hist-hr-logs" class="kpi-val">0</div>
-              </div>
+              <div class="kpi-box"><div class="kpi-label">Sessions</div><div id="hist-session-count" class="kpi-val">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">Active Sets</div><div id="hist-active-sets" class="kpi-val">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">5s HR Logs</div><div id="hist-hr-logs" class="kpi-val">0</div></div>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -906,17 +481,20 @@
   </div>
 
   <script>
-    // ==================== SAFE DEEP COPY ====================
     function deepCopy(value) {
       try {
-        if (typeof structuredClone === 'function') {
-          return structuredClone(value);
-        }
+        if (typeof structuredClone === 'function') return structuredClone(value);
       } catch (_) {}
       return JSON.parse(JSON.stringify(value));
     }
 
-    // ==================== GLOBAL ERROR GUARD ====================
+    function generateGuid() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'ex_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
     function showErrorBanner(msg) {
       try {
         const banner = document.getElementById('global-error-banner');
@@ -933,69 +511,74 @@
       } catch (_) {}
     }
 
-    window.addEventListener('error', (event) => {
-      showErrorBanner(event?.message || 'Script runtime error');
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-      showErrorBanner(event?.reason?.message || event?.reason || 'Unhandled async error');
-    });
+    window.addEventListener('error', (event) => showErrorBanner(event?.message || 'Script runtime error'));
+    window.addEventListener('unhandledrejection', (event) => showErrorBanner(event?.reason?.message || event?.reason || 'Unhandled async error'));
 
-    // ==================== DEFAULT WORKOUTS ====================
     const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    function getLocalDateIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function getLocalDayOfWeekShort() {
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const shortDay = new Intl.DateTimeFormat('en-US', {
-          weekday: 'short',
-          timeZone: tz || undefined
-        }).format(new Date());
+        const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz || undefined }).format(new Date());
         if (WEEK_DAYS.includes(shortDay)) return shortDay;
       } catch (_) {}
-      const idx = new Date().getDay(); // 0=Sun..6=Sat
+      const idx = new Date().getDay();
       return idx === 0 ? 'Sun' : WEEK_DAYS[idx - 1];
     }
+
+    const DEFAULT_LIBRARY = [
+      {
+        guid: 'guid_hip_abduction',
+        name: 'Standing Cable Hip Abduction',
+        channel: 'Theory of Motion Exercise Library',
+        youtubeVideoId: '0rf28TxiZ8Y',
+        weightMode: 'single',
+        isReference: true,
+        scaleFactor: 1,
+        notes: 'Low pulley with ankle strap. Keep pelvis level and drive leg out to the side with control.'
+      },
+      {
+        guid: 'guid_goblet_squat',
+        name: 'Dumbbell Goblet Squat',
+        channel: 'Theory of Motion Exercise Library',
+        youtubeVideoId: 'MeIiIdhvXT4',
+        weightMode: 'total',
+        isReference: false,
+        scaleFactor: 1.5,
+        notes: 'Brace trunk, sit hips between knees, and press evenly through mid-foot.'
+      },
+      {
+        guid: 'guid_face_pull',
+        name: 'Cable Face Pull',
+        channel: 'Theory of Motion Exercise Library',
+        youtubeVideoId: 'rep-qVOkqgk',
+        weightMode: 'total',
+        isReference: false,
+        scaleFactor: 1,
+        notes: 'Pull rope toward forehead while externally rotating shoulders.'
+      }
+    ];
 
     const DEFAULT_WORKOUT = {
       id: 'w_default_lower',
       title: 'Lower Body & Stability',
       days: ['Mon', 'Thu'],
       exercises: [
-        {
-          name: 'Standing Cable Hip Abduction',
-          channel: 'Theory of Motion Exercise Library',
-          youtubeVideoId: '0rf28TxiZ8Y',
-          sets: 3,
-          targetReps: '12-15',
-          targetWeight: '10 kg',
-          restSeconds: 60,
-          notes: 'Low pulley with ankle strap. Keep pelvis level and drive leg out to the side with control.'
-        },
-        {
-          name: 'Dumbbell Goblet Squat',
-          channel: 'Theory of Motion Exercise Library',
-          youtubeVideoId: 'MeIiIdhvXT4',
-          sets: 3,
-          targetReps: '10-12',
-          targetWeight: '20 kg',
-          restSeconds: 75,
-          notes: 'Brace trunk, sit hips between knees, and press evenly through mid-foot.'
-        },
-        {
-          name: 'Cable Face Pull',
-          channel: 'Theory of Motion Exercise Library',
-          youtubeVideoId: 'rep-qVOkqgk',
-          sets: 3,
-          targetReps: '12-15',
-          targetWeight: '12.5 kg',
-          restSeconds: 60,
-          notes: 'Pull rope toward forehead while externally rotating shoulders.'
-        }
+        { exerciseGuid: 'guid_hip_abduction', sets: 3, targetReps: '12-15', targetWeight: '10 kg', restSeconds: 60 },
+        { exerciseGuid: 'guid_goblet_squat', sets: 3, targetReps: '10-12', targetWeight: '20 kg', restSeconds: 75 },
+        { exerciseGuid: 'guid_face_pull', sets: 3, targetReps: '12-15', targetWeight: '12.5 kg', restSeconds: 60 }
       ]
     };
 
-    // ==================== VERSION-AGNOSTIC STORAGE ====================
-    const CURRENT_STORAGE_VERSION = 7; // Bump this number in future releases; older v* keys migrate automatically
+    const CURRENT_STORAGE_VERSION = 8;
     const STORAGE_KEYS = {
       state: `pulselift_state_v${CURRENT_STORAGE_VERSION}`,
       history: `pulselift_history_v${CURRENT_STORAGE_VERSION}`
@@ -1013,19 +596,15 @@
 
       const candidates = [];
       const regex = new RegExp(`^${prefix}(\\d+)$`);
-
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (!key) continue;
         const match = key.match(regex);
         if (match) {
           const version = parseInt(match[1], 10);
-          if (Number.isFinite(version) && version !== currentVersion) {
-            candidates.push({ key, version });
-          }
+          if (Number.isFinite(version) && version !== currentVersion) candidates.push({ key, version });
         }
       }
-
       candidates.sort((a, b) => b.version - a.version);
 
       for (const cand of candidates) {
@@ -1037,24 +616,26 @@
           } catch (_) {}
         }
       }
-
       return { key: null, raw: null, migrated: false };
     }
 
-    // ==================== STATE ====================
     let appState = {
+      exerciseLibrary: deepCopy(DEFAULT_LIBRARY),
       workout: deepCopy(DEFAULT_WORKOUT),
       savedWorkouts: [deepCopy(DEFAULT_WORKOUT)],
       selectedWorkoutId: DEFAULT_WORKOUT.id,
-      progressionWeek: 1,
+      coaching: {
+        startDate: getLocalDateIso(),
+        numWeeks: 4
+      },
       exerciseIdx: 0,
       setIdx: 0,
-      phase: 'ready', // 'ready' | 'active' | 'rest' | 'finished'
+      phase: 'ready',
       setStartMs: null,
       setElapsedSec: 0,
       restRemainingSec: 0,
-      mediaMode: 'thumbnail', // 'thumbnail' (Error 153 safe default) | 'embed'
-      embedDomain: 'nocookie', // 'nocookie' | 'standard'
+      mediaMode: 'thumbnail',
+      embedDomain: 'nocookie',
       formCamEnabled: false,
       poseOverlayEnabled: true,
       activeSession: null
@@ -1072,14 +653,12 @@
     let formCamError = '';
     let formCamStarting = false;
 
-    // Recorded Form Cam + Pose overlay clip state for Rest playback
     let mediaRecorder = null;
     let recordedChunks = [];
     let recordedClipUrl = '';
     let recordedSnapshotUrl = '';
     let captureCompositeRafId = null;
 
-    // MediaPipe Pose Landmarker state
     const POSE_CDN_ESM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
     const POSE_WASM_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
     const POSE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -1095,17 +674,8 @@
     let poseStatus = 'Idle';
     let poseRafId = null;
     let lastPoseVideoTime = -1;
-    let lastCueMs = 0;
-    let lastPoseCue = 'Align full body in frame for live cues';
-    let lastPoseCueGood = false;
     let latestLandmarks = null;
-    let poseStats = {
-      suggestedReps: 0,
-      repPhase: 'neutral',
-      cues: [],
-      framesAnalyzed: 0,
-      visibilityOk: false
-    };
+    let poseStats = { suggestedReps: 0, repPhase: 'neutral', cues: [], framesAnalyzed: 0, visibilityOk: false };
 
     function escapeHTML(str) {
       return String(str ?? '')
@@ -1151,31 +721,35 @@
       return match ? match[1] : '';
     }
 
-    // Non-looping embed URL (no loop=1, no playlist param)
     function getEmbedSrc(videoId) {
       const id = parseYouTubeId(videoId);
       if (!id) return '';
-      const host = appState.embedDomain === 'standard'
-        ? 'https://www.youtube.com/embed/'
-        : 'https://www.youtube-nocookie.com/embed/';
+      const host = appState.embedDomain === 'standard' ? 'https://www.youtube.com/embed/' : 'https://www.youtube-nocookie.com/embed/';
       return `${host}${encodeURIComponent(id)}?autoplay=0&loop=0&rel=0&playsinline=1`;
     }
 
-    function getNextStep() {
-      const exercises = appState.workout?.exercises || [];
-      const curEx = exercises[appState.exerciseIdx];
-      if (!curEx) return null;
-      const totalSets = Math.max(1, Number(curEx.sets) || 1);
-      if (appState.setIdx + 1 < totalSets) {
-        return { exIdx: appState.exerciseIdx, setIdx: appState.setIdx + 1, exercise: curEx };
-      }
-      if (appState.exerciseIdx + 1 < exercises.length) {
-        return { exIdx: appState.exerciseIdx + 1, setIdx: 0, exercise: exercises[appState.exerciseIdx + 1] };
-      }
-      return null;
+    function getLibraryExercise(guid) {
+      return appState.exerciseLibrary.find((e) => e.guid === guid) || null;
     }
 
-    // ==================== OFFLINE PROGRESSION HEURISTIC ====================
+    function getReferenceLibraryExercise() {
+      return appState.exerciseLibrary.find((e) => Boolean(e.isReference)) || appState.exerciseLibrary[0] || null;
+    }
+
+    function getActiveCoachingWeek() {
+      const numWeeks = Math.max(1, Math.min(52, parseInt(appState.coaching?.numWeeks, 10) || 1));
+      const startIso = appState.coaching?.startDate;
+      if (!startIso) return 1;
+      const [y, m, d] = startIso.split('-').map((n) => parseInt(n, 10));
+      if (!y || !m || !d) return 1;
+      const startLocal = new Date(y, m - 1, d);
+      const now = new Date();
+      const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((todayLocal - startLocal) / (1000 * 60 * 60 * 24));
+      if (diffDays <= 0) return 1;
+      return Math.max(1, Math.min(numWeeks, Math.floor(diffDays / 7) + 1));
+    }
+
     function parseRepRange(repStr) {
       const raw = String(repStr || '').trim();
       const rangeMatch = raw.match(/(\d+)\s*[-–to]+\s*(\d+)/i);
@@ -1185,9 +759,7 @@
         return { min: a, max: b };
       }
       const single = parseInt(raw, 10);
-      if (Number.isFinite(single) && single > 0) {
-        return { min: single, max: single };
-      }
+      if (Number.isFinite(single) && single > 0) return { min: single, max: single };
       return { min: 8, max: 12 };
     }
 
@@ -1196,33 +768,73 @@
       return match ? parseFloat(match[1]) : 0;
     }
 
-    function calculateProgressionForWeek(ex, weekNum) {
-      const week = Math.max(1, parseInt(weekNum, 10) || 1);
-      const { min, max } = parseRepRange(ex?.targetReps);
+    function roundUpTo25(val) {
+      return Math.max(2.5, Math.ceil(val / 2.5) * 2.5);
+    }
+
+    function getReferenceWeightForWorkout(workout) {
+      const refLib = getReferenceLibraryExercise();
+      const exList = workout?.exercises || [];
+      if (refLib) {
+        const match = exList.find((row) => row.exerciseGuid === refLib.guid);
+        if (match) {
+          return {
+            weight: parseWeightKg(match.targetWeight),
+            mode: refLib.weightMode || 'total'
+          };
+        }
+      }
+      const first = exList[0];
+      const firstLib = getLibraryExercise(first?.exerciseGuid);
+      return {
+        weight: parseWeightKg(first?.targetWeight),
+        mode: firstLib?.weightMode || 'total'
+      };
+    }
+
+    function calculateProgressionForRow(row, workout) {
+      const week = getActiveCoachingWeek();
+      const libEx = getLibraryExercise(row?.exerciseGuid) || {};
+      const refInfo = getReferenceWeightForWorkout(workout);
+      const { min, max } = parseRepRange(row?.targetReps);
+
+      const exMode = libEx.weightMode || 'total';
+      const refMode = refInfo.mode || 'total';
+      const isRef = Boolean(libEx.isReference);
+      const scaleFactor = isRef ? 1 : Math.max(0.1, Number(libEx.scaleFactor) || 1);
+
+      let incrementKg = roundUpTo25(scaleFactor * (refInfo.weight || 0));
+      if (!isRef) {
+        if (refMode === 'single' && exMode === 'total') {
+          incrementKg = roundUpTo25(incrementKg * 2);
+        } else if (refMode === 'total' && exMode === 'single') {
+          incrementKg = roundUpTo25(incrementKg / 2);
+        }
+      }
+
       let reps = min;
-      let weight = parseWeightKg(ex?.targetWeight);
+      let weight = parseWeightKg(row?.targetWeight);
 
       for (let w = 2; w <= week; w++) {
         if (reps < max) {
           reps += 1;
         } else {
-          const rawIncrease = weight > 0 ? weight * 0.10 : 2.5;
-          const steppedIncrease = Math.max(2.5, Math.round(rawIncrease / 2.5) * 2.5);
-          weight = Math.round((weight + steppedIncrease) / 2.5) * 2.5;
+          weight = Math.round((weight + incrementKg) * 100) / 100;
           reps = min;
         }
       }
 
-      const formattedWeight = weight > 0 ? `${weight} kg` : (ex?.targetWeight || 'BW');
       return {
+        week,
         reps: String(reps),
-        weight: formattedWeight,
+        weight: weight > 0 ? `${weight} kg` : 'BW',
+        incrementKg,
+        weightMode: exMode,
         min,
         max
       };
     }
 
-    // ==================== STORAGE & INIT ====================
     function createSession(title) {
       return {
         id: 'sess_' + Date.now(),
@@ -1237,7 +849,6 @@
 
     function loadSavedData() {
       const migratedFrom = [];
-
       try {
         const histRes = findLatestStorageRaw('pulselift_history_v', CURRENT_STORAGE_VERSION);
         if (histRes.raw) {
@@ -1256,23 +867,31 @@
         const stateRes = findLatestStorageRaw('pulselift_state_v', CURRENT_STORAGE_VERSION);
         if (stateRes.raw) {
           const parsed = JSON.parse(stateRes.raw);
-          if (parsed && parsed.workout && Array.isArray(parsed.workout.exercises) && parsed.workout.exercises.length) {
-            appState.workout = parsed.workout;
-            appState.exerciseIdx = Math.max(0, Math.min(parsed.exerciseIdx || 0, parsed.workout.exercises.length - 1));
-            appState.setIdx = Math.max(0, parsed.setIdx || 0);
-            appState.phase = ['ready', 'active', 'rest', 'finished'].includes(parsed.phase) ? parsed.phase : 'ready';
+          if (parsed) {
+            if (Array.isArray(parsed.exerciseLibrary) && parsed.exerciseLibrary.length) {
+              appState.exerciseLibrary = parsed.exerciseLibrary;
+            }
+            if (parsed.coaching) {
+              appState.coaching = {
+                startDate: parsed.coaching.startDate || getLocalDateIso(),
+                numWeeks: Math.max(1, Math.min(52, parseInt(parsed.coaching.numWeeks, 10) || 4))
+              };
+            }
+            if (Array.isArray(parsed.savedWorkouts) && parsed.savedWorkouts.length) {
+              appState.savedWorkouts = parsed.savedWorkouts;
+            }
+            if (parsed.selectedWorkoutId) appState.selectedWorkoutId = parsed.selectedWorkoutId;
+            if (parsed.workout && Array.isArray(parsed.workout.exercises) && parsed.workout.exercises.length) {
+              appState.workout = parsed.workout;
+              appState.exerciseIdx = Math.max(0, Math.min(parsed.exerciseIdx || 0, parsed.workout.exercises.length - 1));
+              appState.setIdx = Math.max(0, parsed.setIdx || 0);
+              appState.phase = ['ready', 'active', 'rest', 'finished'].includes(parsed.phase) ? parsed.phase : 'ready';
+            }
             appState.mediaMode = parsed.mediaMode === 'embed' ? 'embed' : 'thumbnail';
             appState.embedDomain = parsed.embedDomain === 'standard' ? 'standard' : 'nocookie';
             appState.formCamEnabled = Boolean(parsed.formCamEnabled);
             appState.poseOverlayEnabled = parsed.poseOverlayEnabled !== undefined ? Boolean(parsed.poseOverlayEnabled) : true;
-            appState.activeSession = parsed.activeSession || createSession(parsed.workout.title);
-            appState.progressionWeek = Math.max(1, parseInt(parsed.progressionWeek, 10) || 1);
-            if (Array.isArray(parsed.savedWorkouts) && parsed.savedWorkouts.length) {
-              appState.savedWorkouts = parsed.savedWorkouts;
-            }
-            if (parsed.selectedWorkoutId) {
-              appState.selectedWorkoutId = parsed.selectedWorkoutId;
-            }
+            appState.activeSession = parsed.activeSession || createSession(appState.workout.title);
             if (stateRes.migrated) {
               localStorage.setItem(STORAGE_KEYS.state, stateRes.raw);
               migratedFrom.push(stateRes.key);
@@ -1281,23 +900,16 @@
         }
       } catch (_) {}
 
-      if (!Array.isArray(appState.savedWorkouts) || !appState.savedWorkouts.length) {
-        appState.savedWorkouts = [deepCopy(DEFAULT_WORKOUT)];
-      }
+      if (!appState.exerciseLibrary.length) appState.exerciseLibrary = deepCopy(DEFAULT_LIBRARY);
+      if (!appState.savedWorkouts.length) appState.savedWorkouts = [deepCopy(DEFAULT_WORKOUT)];
       if (!appState.savedWorkouts.some((w) => w.id === appState.selectedWorkoutId)) {
         appState.selectedWorkoutId = appState.savedWorkouts[0].id;
       }
-      if (!appState.activeSession) {
-        appState.activeSession = createSession(appState.workout.title);
-      }
-      if (!Array.isArray(appState.activeSession.poseSummaries)) {
-        appState.activeSession.poseSummaries = [];
-      }
+      if (!appState.activeSession) appState.activeSession = createSession(appState.workout.title);
+      if (!Array.isArray(appState.activeSession.poseSummaries)) appState.activeSession.poseSummaries = [];
 
       if (migratedFrom.length) {
-        setTimeout(() => {
-          showToast(`Migrated data from ${migratedFrom.join(', ')} → v${CURRENT_STORAGE_VERSION}`, 'success');
-        }, 300);
+        setTimeout(() => showToast(`Migrated data from ${migratedFrom.join(', ')} → v${CURRENT_STORAGE_VERSION}`, 'success'), 300);
       }
     }
 
@@ -1305,10 +917,11 @@
       try {
         localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(sessionHistory));
         localStorage.setItem(STORAGE_KEYS.state, JSON.stringify({
+          exerciseLibrary: appState.exerciseLibrary,
           workout: appState.workout,
           savedWorkouts: appState.savedWorkouts,
           selectedWorkoutId: appState.selectedWorkoutId,
-          progressionWeek: appState.progressionWeek,
+          coaching: appState.coaching,
           exerciseIdx: appState.exerciseIdx,
           setIdx: appState.setIdx,
           phase: appState.phase,
@@ -1321,24 +934,108 @@
       } catch (_) {}
     }
 
-    // ==================== NAVIGATION ====================
     function switchTab(tab) {
       try {
         stopFrontCamera();
-        ['workout', 'coach', 'history'].forEach((name) => {
+        ['workout', 'coach', 'library', 'history'].forEach((name) => {
           const sec = document.getElementById(`view-${name}`);
           const btn = document.getElementById(`tab-${name}`);
           if (sec) sec.classList.toggle('hidden', name !== tab);
           if (btn) btn.classList.toggle('active', name === tab);
         });
         if (tab === 'coach') renderWorkoutEditor();
+        if (tab === 'library') renderLibraryView();
         if (tab === 'history') renderHistoryView();
-        if (tab === 'workout' && appState.phase === 'active' && appState.formCamEnabled) {
-          syncFormCamForPhase();
-        }
+        if (tab === 'workout' && appState.phase === 'active' && appState.formCamEnabled) syncFormCamForPhase();
       } catch (err) {
         showErrorBanner(err.message);
       }
+    }
+
+    // ==================== EXERCISE LIBRARY ====================
+    function addLibraryExercise() {
+      appState.exerciseLibrary.push({
+        guid: generateGuid(),
+        name: 'New Exercise',
+        channel: '',
+        youtubeVideoId: '',
+        weightMode: 'total',
+        isReference: false,
+        scaleFactor: 1,
+        notes: ''
+      });
+      saveData();
+      renderLibraryView();
+      showToast('Added exercise to library', 'success');
+    }
+
+    function removeLibraryExercise(guid) {
+      if (appState.exerciseLibrary.length <= 1) {
+        showToast('Keep at least one exercise in the library', 'error');
+        return;
+      }
+      appState.exerciseLibrary = appState.exerciseLibrary.filter((e) => e.guid !== guid);
+      saveData();
+      renderLibraryView();
+      renderWorkoutEditor();
+    }
+
+    function updateLibraryField(guid, field, value) {
+      const ex = getLibraryExercise(guid);
+      if (!ex) return;
+      if (field === 'isReference') {
+        ex.isReference = Boolean(value);
+        if (ex.isReference) ex.scaleFactor = 1;
+      } else if (field === 'scaleFactor') {
+        ex.scaleFactor = Math.max(0.1, parseFloat(value) || 1);
+      } else {
+        ex[field] = value;
+      }
+      saveData();
+      if (field === 'isReference') renderLibraryView();
+      renderWorkoutEditor();
+    }
+
+    function renderLibraryView() {
+      const list = document.getElementById('library-exercises-list');
+      if (!list) return;
+      list.innerHTML = appState.exerciseLibrary.map((ex) => `
+        <div class="ex-editor-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <label class="checkbox-row">
+                <input type="checkbox" ${ex.isReference ? 'checked' : ''} onchange="updateLibraryField('${escapeHTML(ex.guid)}', 'isReference', this.checked)" />
+                <span>Reference Exercise</span>
+              </label>
+              ${!ex.isReference ? `
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#7dd3fc; font-weight:700;">
+                  <span>Scale Factor</span>
+                  <input type="number" step="0.1" min="0.1" value="${escapeHTML(ex.scaleFactor ?? 1)}" style="width:84px;" oninput="updateLibraryField('${escapeHTML(ex.guid)}', 'scaleFactor', this.value)" />
+                </label>
+              ` : `<span class="heuristic-badge">Baseline Anchor (1.0x)</span>`}
+            </div>
+            <button type="button" class="btn btn-sm btn-rose" onclick="removeLibraryExercise('${escapeHTML(ex.guid)}')">Remove</button>
+          </div>
+
+          <div class="ex-editor-grid">
+            <div style="grid-column: span 2;">
+              <label class="field-label">Exercise Name</label>
+              <input type="text" value="${escapeHTML(ex.name || '')}" oninput="updateLibraryField('${escapeHTML(ex.guid)}', 'name', this.value)" />
+            </div>
+            <div>
+              <label class="field-label">Weight Type</label>
+              <select onchange="updateLibraryField('${escapeHTML(ex.guid)}', 'weightMode', this.value)">
+                <option value="total" ${ex.weightMode === 'total' ? 'selected' : ''}>Total</option>
+                <option value="single" ${ex.weightMode === 'single' ? 'selected' : ''}>Single Side (Per Side)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Optional YouTube URL / ID</label>
+              <input type="text" value="${escapeHTML(ex.youtubeVideoId || '')}" oninput="updateLibraryField('${escapeHTML(ex.guid)}', 'youtubeVideoId', this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
     }
 
     // ==================== WORKOUT EDITOR ====================
@@ -1353,23 +1050,13 @@
     }
 
     function createNewWorkout() {
+      const firstGuid = appState.exerciseLibrary[0]?.guid || '';
       const id = 'w_' + Date.now();
       const nw = {
         id,
         title: `Workout ${appState.savedWorkouts.length + 1}`,
         days: ['Mon'],
-        exercises: [
-          {
-            name: 'New Exercise',
-            channel: '',
-            youtubeVideoId: '',
-            sets: 3,
-            targetReps: '8-12',
-            targetWeight: '10 kg',
-            restSeconds: 60,
-            notes: ''
-          }
-        ]
+        exercises: firstGuid ? [{ exerciseGuid: firstGuid, sets: 3, targetReps: '8-12', targetWeight: '10 kg', restSeconds: 60 }] : []
       };
       appState.savedWorkouts.push(nw);
       appState.selectedWorkoutId = id;
@@ -1387,7 +1074,6 @@
       appState.selectedWorkoutId = appState.savedWorkouts[0].id;
       saveData();
       renderWorkoutEditor();
-      showToast('Workout deleted', 'info');
     }
 
     function updateSelectedWorkoutName(val) {
@@ -1404,17 +1090,14 @@
       const w = getSelectedWorkout();
       if (!w) return;
       if (!Array.isArray(w.days)) w.days = [];
-      if (w.days.includes(day)) {
-        w.days = w.days.filter((d) => d !== day);
-      } else {
-        w.days.push(day);
-      }
+      w.days = w.days.includes(day) ? w.days.filter((d) => d !== day) : [...w.days, day];
       saveData();
       renderWorkoutEditor();
     }
 
-    function setProgressionWeek(val) {
-      appState.progressionWeek = Math.max(1, Math.min(52, parseInt(val, 10) || 1));
+    function updateCoachingSchedule(field, value) {
+      if (field === 'startDate') appState.coaching.startDate = value || getLocalDateIso();
+      if (field === 'numWeeks') appState.coaching.numWeeks = Math.max(1, Math.min(52, parseInt(value, 10) || 1));
       saveData();
       renderWorkoutEditor();
     }
@@ -1422,15 +1105,13 @@
     function addExerciseToSelectedWorkout() {
       const w = getSelectedWorkout();
       if (!w) return;
+      const libFirst = appState.exerciseLibrary[0];
       w.exercises.push({
-        name: 'New Exercise',
-        channel: '',
-        youtubeVideoId: '',
+        exerciseGuid: libFirst?.guid || '',
         sets: 3,
         targetReps: '8-12',
         targetWeight: '10 kg',
-        restSeconds: 60,
-        notes: ''
+        restSeconds: 60
       });
       saveData();
       renderWorkoutEditor();
@@ -1455,38 +1136,40 @@
       renderWorkoutEditor();
     }
 
-    function updateExerciseField(idx, field, value) {
+    function updateWorkoutExerciseRow(idx, field, value) {
       const w = getSelectedWorkout();
       if (!w || !w.exercises[idx]) return;
-      if (field === 'sets' || field === 'restSeconds') {
-        w.exercises[idx][field] = Math.max(1, parseInt(value, 10) || 1);
-      } else {
-        w.exercises[idx][field] = value;
-      }
+      if (field === 'sets') w.exercises[idx].sets = Math.max(1, parseInt(value, 10) || 1);
+      else w.exercises[idx][field] = value;
       saveData();
-      if (field === 'targetReps' || field === 'targetWeight') {
-        const badge = document.getElementById(`heuristic-badge-${idx}`);
-        if (badge) {
-          const prog = calculateProgressionForWeek(w.exercises[idx], appState.progressionWeek);
-          badge.textContent = `Week ${appState.progressionWeek} target: ${prog.reps} reps @ ${prog.weight}`;
-        }
-      }
+      renderWorkoutEditor();
     }
 
     function loadWorkoutIntoPlayerById(id) {
+      if (!appState.coaching?.startDate || !appState.coaching?.numWeeks) {
+        showToast('Set a Start Date and Number of Weeks in Offline Coaching first', 'error');
+        return;
+      }
       const w = appState.savedWorkouts.find((item) => item.id === id) || getSelectedWorkout();
       if (!w || !Array.isArray(w.exercises) || !w.exercises.length) {
         showToast('Add at least one exercise before loading', 'error');
         return;
       }
-      const week = appState.progressionWeek;
-      const progressedExercises = w.exercises.map((ex) => {
-        const prog = calculateProgressionForWeek(ex, week);
+      const week = getActiveCoachingWeek();
+      const playerExercises = w.exercises.map((row) => {
+        const libEx = getLibraryExercise(row.exerciseGuid) || {};
+        const prog = calculateProgressionForRow(row, w);
         return {
-          ...deepCopy(ex),
+          exerciseGuid: row.exerciseGuid,
+          name: libEx.name || 'Exercise',
+          channel: libEx.channel || 'Exercise Library',
+          youtubeVideoId: parseYouTubeId(libEx.youtubeVideoId) || '',
+          weightMode: libEx.weightMode || 'total',
+          sets: row.sets || 3,
           targetReps: prog.reps,
           targetWeight: prog.weight,
-          youtubeVideoId: parseYouTubeId(ex.youtubeVideoId) || ex.youtubeVideoId || ''
+          restSeconds: row.restSeconds || 60,
+          notes: libEx.notes || ''
         };
       });
 
@@ -1494,11 +1177,7 @@
       stopFrontCamera();
       clearAllTimers();
       resetPoseSetStats();
-      appState.workout = {
-        id: w.id,
-        title: `${w.title || 'Workout'} (Wk ${week})`,
-        exercises: progressedExercises
-      };
+      appState.workout = { id: w.id, title: `${w.title || 'Workout'} (Wk ${week})`, exercises: playerExercises };
       appState.exerciseIdx = 0;
       appState.setIdx = 0;
       appState.phase = 'ready';
@@ -1518,11 +1197,11 @@
     function renderWeekCalendar() {
       const calEl = document.getElementById('editor-week-calendar');
       const weekNumEl = document.getElementById('cal-week-num');
-      if (weekNumEl) weekNumEl.textContent = String(appState.progressionWeek);
+      const week = getActiveCoachingWeek();
+      if (weekNumEl) weekNumEl.textContent = String(week);
       if (!calEl) return;
 
       const todayDay = getLocalDayOfWeekShort();
-
       calEl.innerHTML = WEEK_DAYS.map((day) => {
         const isToday = day === todayDay;
         const matches = appState.savedWorkouts.filter((w) => Array.isArray(w.days) && w.days.includes(day));
@@ -1534,7 +1213,7 @@
             </div>
             ${matches.length
               ? matches.map((w) => `
-                  <button type="button" class="week-cal-chip" onclick="loadWorkoutIntoPlayerById('${escapeHTML(w.id)}')" title="Click to load into Workout Player">
+                  <button type="button" class="week-cal-chip" onclick="loadWorkoutIntoPlayerById('${escapeHTML(w.id)}')">
                     ${escapeHTML(w.title || 'Untitled')}
                     <div style="font-size:10px; color:#94a3b8; font-weight:600;">${w.exercises?.length || 0} ex • Play →</div>
                   </button>
@@ -1551,11 +1230,18 @@
       const nameEl = document.getElementById('editor-workout-name');
       const daysEl = document.getElementById('editor-days-pills');
       const exListEl = document.getElementById('editor-exercises-list');
-      const weekInput = document.getElementById('progression-week-input');
+      const startInput = document.getElementById('coaching-start-date');
+      const weeksInput = document.getElementById('coaching-num-weeks');
+      const summaryEl = document.getElementById('coaching-week-summary');
       const loadWeekEl = document.getElementById('editor-load-week');
 
-      if (weekInput) weekInput.value = String(appState.progressionWeek);
-      if (loadWeekEl) loadWeekEl.textContent = String(appState.progressionWeek);
+      const activeWeek = getActiveCoachingWeek();
+      if (startInput) startInput.value = appState.coaching.startDate || '';
+      if (weeksInput) weeksInput.value = String(appState.coaching.numWeeks || 4);
+      if (loadWeekEl) loadWeekEl.textContent = String(activeWeek);
+      if (summaryEl) {
+        summaryEl.textContent = `Active week from start date: Week ${activeWeek} of ${appState.coaching.numWeeks || 4}`;
+      }
 
       const selected = getSelectedWorkout();
       if (wListEl) {
@@ -1573,7 +1259,6 @@
 
       if (!selected) return;
       if (nameEl) nameEl.value = selected.title || '';
-
       if (daysEl) {
         daysEl.innerHTML = WEEK_DAYS.map((day) => {
           const active = Array.isArray(selected.days) && selected.days.includes(day) ? 'active' : '';
@@ -1583,8 +1268,9 @@
 
       if (exListEl) {
         const exercises = selected.exercises || [];
-        exListEl.innerHTML = exercises.length ? exercises.map((ex, idx) => {
-          const prog = calculateProgressionForWeek(ex, appState.progressionWeek);
+        exListEl.innerHTML = exercises.length ? exercises.map((row, idx) => {
+          const prog = calculateProgressionForRow(row, selected);
+          const modeLabel = prog.weightMode === 'single' ? 'per side' : 'total';
           return `
             <div class="ex-editor-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1598,44 +1284,41 @@
 
               <div class="ex-editor-grid">
                 <div style="grid-column: span 2;">
-                  <label class="field-label">Exercise Name</label>
-                  <input type="text" value="${escapeHTML(ex.name || '')}" oninput="updateExerciseField(${idx}, 'name', this.value)" />
+                  <label class="field-label">Library Exercise</label>
+                  <select onchange="updateWorkoutExerciseRow(${idx}, 'exerciseGuid', this.value)">
+                    ${appState.exerciseLibrary.map((lib) => `
+                      <option value="${escapeHTML(lib.guid)}" ${lib.guid === row.exerciseGuid ? 'selected' : ''}>
+                        ${escapeHTML(lib.name)} (${lib.weightMode === 'single' ? 'per side' : 'total'}${lib.isReference ? ', Ref' : ''})
+                      </option>
+                    `).join('')}
+                  </select>
                 </div>
                 <div>
                   <label class="field-label">Sets</label>
-                  <input type="number" min="1" value="${escapeHTML(ex.sets || 3)}" oninput="updateExerciseField(${idx}, 'sets', this.value)" />
+                  <input type="number" min="1" value="${escapeHTML(row.sets || 3)}" oninput="updateWorkoutExerciseRow(${idx}, 'sets', this.value)" />
                 </div>
                 <div>
-                  <label class="field-label">Rep Range (e.g. 8-12)</label>
-                  <input type="text" value="${escapeHTML(ex.targetReps || '8-12')}" oninput="updateExerciseField(${idx}, 'targetReps', this.value)" />
+                  <label class="field-label">Reps Range</label>
+                  <input type="text" value="${escapeHTML(row.targetReps || '8-12')}" oninput="updateWorkoutExerciseRow(${idx}, 'targetReps', this.value)" />
                 </div>
                 <div>
-                  <label class="field-label">Weight (e.g. 20 kg)</label>
-                  <input type="text" value="${escapeHTML(ex.targetWeight || '10 kg')}" oninput="updateExerciseField(${idx}, 'targetWeight', this.value)" />
-                </div>
-                <div>
-                  <label class="field-label">Rest (sec)</label>
-                  <input type="number" min="10" value="${escapeHTML(ex.restSeconds || 60)}" oninput="updateExerciseField(${idx}, 'restSeconds', this.value)" />
+                  <label class="field-label">Starting Weight</label>
+                  <input type="text" value="${escapeHTML(row.targetWeight || '10 kg')}" oninput="updateWorkoutExerciseRow(${idx}, 'targetWeight', this.value)" />
                 </div>
               </div>
 
-              <div>
-                <label class="field-label">Optional YouTube Link or 11-char ID</label>
-                <input type="text" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHTML(ex.youtubeVideoId || '')}" oninput="updateExerciseField(${idx}, 'youtubeVideoId', this.value)" />
-              </div>
-
-              <div id="heuristic-badge-${idx}" class="heuristic-badge">
-                Week ${appState.progressionWeek} target: ${escapeHTML(prog.reps)} reps @ ${escapeHTML(prog.weight)}
+              <div class="heuristic-badge">
+                Week ${prog.week} target: ${escapeHTML(prog.reps)} reps @ ${escapeHTML(prog.weight)} (${modeLabel} from library) • Step: +${prog.incrementKg} kg
               </div>
             </div>
           `;
-        }).join('') : `<div style="font-size:12px; color:var(--text-muted); padding:12px; text-align:center;">No exercises yet. Click "+ Add Exercise" to start.</div>`;
+        }).join('') : `<div style="font-size:12px; color:var(--text-muted); padding:12px; text-align:center;">No exercises yet. Click "+ Add Exercise" to pick from your library.</div>`;
       }
 
       renderWeekCalendar();
     }
 
-    // ==================== WEB BLUETOOTH HRM-PRO & 5s LOGGER ====================
+    // ==================== BLE HR & CAMERA/POSE ====================
     function setLiveHR(bpm) {
       const val = Number(bpm);
       if (!Number.isFinite(val) || val <= 0) return;
@@ -1650,46 +1333,31 @@
 
     function parseHeartRateMeasurement(dataView) {
       const flags = dataView.getUint8(0);
-      const is16Bit = (flags & 0x01) !== 0;
-      return is16Bit ? dataView.getUint16(1, true) : dataView.getUint8(1);
+      return (flags & 0x01) !== 0 ? dataView.getUint16(1, true) : dataView.getUint8(1);
     }
 
     async function connectHRMPro() {
       const btn = document.getElementById('btn-ble');
       const label = document.getElementById('ble-label');
       try {
-        if (bleDevice && bleDevice.gatt?.connected) {
-          bleDevice.gatt.disconnect();
-          return;
-        }
-        if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
-          showToast('Web Bluetooth unavailable here. Use Chrome over HTTPS/localhost.', 'error');
-          return;
-        }
+        if (bleDevice && bleDevice.gatt?.connected) { bleDevice.gatt.disconnect(); return; }
+        if (!navigator.bluetooth?.requestDevice) { showToast('Web Bluetooth unavailable here.', 'error'); return; }
         if (label) label.textContent = 'Pairing...';
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ services: ['heart_rate'] }],
-          optionalServices: ['heart_rate']
-        });
+        const device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }], optionalServices: ['heart_rate'] });
         bleDevice = device;
         device.addEventListener('gattserverdisconnected', () => {
           bleCharacteristic = null;
           if (btn) btn.classList.remove('connected');
           if (label) label.textContent = 'HRM-Pro';
-          showToast('HRM-Pro disconnected', 'info');
         });
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService(0x180d);
         const char = await service.getCharacteristic(0x2a37);
         bleCharacteristic = char;
         await char.startNotifications();
-        char.addEventListener('characteristicvaluechanged', (event) => {
-          const dv = event.target?.value;
-          if (dv) setLiveHR(parseHeartRateMeasurement(dv));
-        });
+        char.addEventListener('characteristicvaluechanged', (e) => { if (e.target?.value) setLiveHR(parseHeartRateMeasurement(e.target.value)); });
         if (btn) btn.classList.add('connected');
         if (label) label.textContent = device.name || 'HRM-Pro OK';
-        showToast(`Connected to ${device.name || 'Garmin HRM-Pro'}`, 'success');
       } catch (err) {
         if (btn) btn.classList.remove('connected');
         if (label) label.textContent = 'HRM-Pro';
@@ -1699,22 +1367,11 @@
 
     function toggleSimHR() {
       const btn = document.getElementById('btn-sim-hr');
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-        if (btn) btn.classList.remove('btn-sim-active');
-        showToast('Simulated HR stopped', 'info');
-        return;
-      }
-      if (btn) btn.classList.add('btn-sim-active');
-      const tick = () => {
-        const base = appState.phase === 'active' ? 142 : appState.phase === 'rest' ? 112 : 84;
-        const jitter = Math.floor(Math.random() * 11) - 5;
-        setLiveHR(base + jitter);
-      };
+      if (simTimer) { clearInterval(simTimer); simTimer = null; btn?.classList.remove('btn-sim-active'); return; }
+      btn?.classList.add('btn-sim-active');
+      const tick = () => setLiveHR((appState.phase === 'active' ? 142 : appState.phase === 'rest' ? 112 : 84) + Math.floor(Math.random() * 11) - 5);
       tick();
       simTimer = setInterval(tick, 1500);
-      showToast('Simulated HR started', 'success');
     }
 
     function start5sHRLogger() {
@@ -1722,15 +1379,8 @@
       hrLogTimer = setInterval(() => {
         if (!currentBPM || !appState.activeSession) return;
         const ex = appState.workout?.exercises?.[appState.exerciseIdx];
-        appState.activeSession.hrSamples.push({
-          t: new Date().toISOString(),
-          bpm: currentBPM,
-          phase: appState.phase,
-          exercise: ex?.name || ''
-        });
-        if (appState.activeSession.hrSamples.length > 2000) {
-          appState.activeSession.hrSamples.shift();
-        }
+        appState.activeSession.hrSamples.push({ t: new Date().toISOString(), bpm: currentBPM, phase: appState.phase, exercise: ex?.name || '' });
+        if (appState.activeSession.hrSamples.length > 2000) appState.activeSession.hrSamples.shift();
         const countEl = document.getElementById('hr-sample-count');
         if (countEl) countEl.textContent = String(appState.activeSession.hrSamples.length);
         updateSparkline();
@@ -1742,40 +1392,23 @@
       const poly = document.getElementById('hr-sparkline-polyline');
       if (!poly) return;
       const samples = (appState.activeSession?.hrSamples || []).slice(-30);
-      if (samples.length < 2) {
-        poly.setAttribute('points', '');
-        return;
-      }
+      if (samples.length < 2) { poly.setAttribute('points', ''); return; }
       const values = samples.map((s) => Number(s.bpm) || 60);
       const minV = Math.min(...values) - 4;
       const maxV = Math.max(...values) + 4;
       const span = Math.max(1, maxV - minV);
-      const pts = values.map((v, i) => {
-        const x = (i / (values.length - 1)) * 100;
-        const y = 34 - ((v - minV) / span) * 30;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      });
-      poly.setAttribute('points', pts.join(' '));
+      poly.setAttribute('points', values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)},${(34 - ((v - minV) / span) * 30).toFixed(1)}`).join(' '));
     }
 
-    // ==================== RECORDED FORM CAM + POSE CLIP ====================
     function clearRecordedClip() {
-      if (recordedClipUrl) {
-        try { URL.revokeObjectURL(recordedClipUrl); } catch (_) {}
-        recordedClipUrl = '';
-      }
+      if (recordedClipUrl) { try { URL.revokeObjectURL(recordedClipUrl); } catch (_) {} recordedClipUrl = ''; }
       recordedSnapshotUrl = '';
       recordedChunks = [];
     }
 
     function stopCompositeRecorder() {
-      if (captureCompositeRafId !== null) {
-        cancelAnimationFrame(captureCompositeRafId);
-        captureCompositeRafId = null;
-      }
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        try { mediaRecorder.stop(); } catch (_) {}
-      }
+      if (captureCompositeRafId !== null) { cancelAnimationFrame(captureCompositeRafId); captureCompositeRafId = null; }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (_) {} }
       mediaRecorder = null;
     }
 
@@ -1783,7 +1416,6 @@
       stopCompositeRecorder();
       clearRecordedClip();
       if (!videoEl || typeof MediaRecorder === 'undefined') return;
-
       try {
         const width = videoEl.videoWidth || 640;
         const height = videoEl.videoHeight || 360;
@@ -1792,7 +1424,6 @@
         compCanvas.height = height;
         const ctx = compCanvas.getContext('2d');
         if (!ctx || typeof compCanvas.captureStream !== 'function') return;
-
         const drawFrame = () => {
           if (!formCamStream || appState.phase !== 'active') return;
           if (videoEl.readyState >= 2) {
@@ -1803,285 +1434,105 @@
               for (const [i, j] of POSE_CONNECTIONS) {
                 const a = latestLandmarks[i], b = latestLandmarks[j];
                 if (!a || !b || (a.visibility ?? 0) < 0.4 || (b.visibility ?? 0) < 0.4) continue;
-                ctx.beginPath();
-                ctx.moveTo(a.x * width, a.y * height);
-                ctx.lineTo(b.x * width, b.y * height);
-                ctx.stroke();
-              }
-              ctx.fillStyle = '#10b981';
-              for (let i = 11; i <= 32; i++) {
-                const p = latestLandmarks[i];
-                if (!p || (p.visibility ?? 0) < 0.4) continue;
-                ctx.beginPath();
-                ctx.arc(p.x * width, p.y * height, Math.max(3, Math.round(width / 140)), 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.moveTo(a.x * width, a.y * height); ctx.lineTo(b.x * width, b.y * height); ctx.stroke();
               }
             }
           }
           captureCompositeRafId = requestAnimationFrame(drawFrame);
         };
         captureCompositeRafId = requestAnimationFrame(drawFrame);
-
         const stream = compCanvas.captureStream(20);
         const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
         const mimeType = mimeTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
         mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
         recordedChunks = [];
-
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-        };
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recordedChunks.push(ev.data); };
         mediaRecorder.onstop = () => {
-          try {
-            recordedSnapshotUrl = compCanvas.toDataURL('image/jpeg', 0.8);
-          } catch (_) {}
+          try { recordedSnapshotUrl = compCanvas.toDataURL('image/jpeg', 0.8); } catch (_) {}
           if (recordedChunks.length) {
-            const blob = new Blob(recordedChunks, { type: mediaRecorder?.mimeType || 'video/webm' });
-            recordedClipUrl = URL.createObjectURL(blob);
+            recordedClipUrl = URL.createObjectURL(new Blob(recordedChunks, { type: mediaRecorder?.mimeType || 'video/webm' }));
             if (appState.phase === 'rest') renderWorkoutStage();
           }
         };
         mediaRecorder.start(500);
-      } catch (_) {
-        mediaRecorder = null;
-      }
+      } catch (_) { mediaRecorder = null; }
     }
 
-    // ==================== MEDIAPIPE POSE & FORM CAM ====================
     function stopPoseLoop(clearCanvas = true) {
-      if (poseRafId !== null) {
-        cancelAnimationFrame(poseRafId);
-        poseRafId = null;
-      }
+      if (poseRafId !== null) { cancelAnimationFrame(poseRafId); poseRafId = null; }
       lastPoseVideoTime = -1;
       latestLandmarks = null;
       if (clearCanvas) {
         const canvas = document.getElementById('form-cam-canvas');
-        const ctx = canvas?.getContext?.('2d');
-        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas?.getContext?.('2d')?.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
 
     function resetPoseSetStats() {
-      poseStats = {
-        suggestedReps: 0,
-        repPhase: 'neutral',
-        cues: [],
-        framesAnalyzed: 0,
-        visibilityOk: false
-      };
+      poseStats = { suggestedReps: 0, repPhase: 'neutral', cues: [], framesAnalyzed: 0, visibilityOk: false };
       latestLandmarks = null;
-      lastPoseCue = 'Align full body in frame for live cues';
-      lastPoseCueGood = false;
-      lastCueMs = 0;
     }
 
     async function ensurePoseLandmarker() {
       if (poseLandmarker) return poseLandmarker;
       if (poseInitPromise) return poseInitPromise;
-
       poseStatus = 'Loading...';
       renderFormCamStatus();
-
       poseInitPromise = (async () => {
         try {
           const vision = await import(/* @vite-ignore */ POSE_CDN_ESM);
-          const { FilesetResolver, PoseLandmarker } = vision;
-          if (!FilesetResolver || !PoseLandmarker) {
-            throw new Error('Missing MediaPipe exports');
-          }
-          const fileset = await FilesetResolver.forVisionTasks(POSE_WASM_ROOT);
-          poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
-            baseOptions: {
-              modelAssetPath: POSE_MODEL_URL,
-              delegate: 'GPU'
-            },
+          const fileset = await vision.FilesetResolver.forVisionTasks(POSE_WASM_ROOT);
+          poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: 'GPU' },
             runningMode: 'VIDEO',
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.5,
-            minPosePresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5
+            numPoses: 1
           });
           poseStatus = 'Ready';
-          renderFormCamStatus();
           return poseLandmarker;
         } catch (_) {
-          poseLandmarker = null;
-          poseStatus = 'Fallback (Offline/Blocked)';
-          renderFormCamStatus();
+          poseStatus = 'Fallback';
           return null;
         } finally {
           poseInitPromise = null;
+          renderFormCamStatus();
         }
       })();
-
       return poseInitPromise;
-    }
-
-    function calcAngleDeg(a, b, c) {
-      if (!a || !b || !c) return 180;
-      const abx = a.x - b.x;
-      const aby = a.y - b.y;
-      const cbx = c.x - b.x;
-      const cby = c.y - b.y;
-      const dot = abx * cbx + aby * cby;
-      const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
-      if (!mag) return 180;
-      const cosVal = Math.max(-1, Math.min(1, dot / mag));
-      return (Math.acos(cosVal) * 180) / Math.PI;
-    }
-
-    function recordPoseCue(cueText, isGood = false) {
-      const now = Date.now();
-      lastPoseCue = cueText;
-      lastPoseCueGood = isGood;
-      if (now - lastCueMs < 3500) return;
-      lastCueMs = now;
-      if (!poseStats.cues.includes(cueText)) {
-        poseStats.cues.push(cueText);
-        if (poseStats.cues.length > 8) poseStats.cues.shift();
-      }
-    }
-
-    function analyzePoseLandmarks(landmarks, exerciseName) {
-      if (!Array.isArray(landmarks) || landmarks.length < 29) {
-        poseStats.visibilityOk = false;
-        recordPoseCue('Step back / full body in frame', false);
-        return;
-      }
-
-      const keyIds = [11, 12, 23, 24, 25, 26, 27, 28];
-      const visCount = keyIds.filter((i) => (landmarks[i]?.visibility ?? 0) >= 0.45).length;
-      if (visCount < 6) {
-        poseStats.visibilityOk = false;
-        recordPoseCue('Step back / full body in frame', false);
-        return;
-      }
-      poseStats.visibilityOk = true;
-      poseStats.framesAnalyzed += 1;
-
-      const lShoulder = landmarks[11], rShoulder = landmarks[12];
-      const lHip = landmarks[23], rHip = landmarks[24];
-      const lKnee = landmarks[25], rKnee = landmarks[26];
-      const lAnkle = landmarks[27], rAnkle = landmarks[28];
-
-      const midShX = (lShoulder.x + rShoulder.x) / 2;
-      const midShY = (lShoulder.y + rShoulder.y) / 2;
-      const midHpX = (lHip.x + rHip.x) / 2;
-      const midHpY = (lHip.y + rHip.y) / 2;
-      const leanDeg = (Math.atan2(Math.abs(midShX - midHpX), Math.max(0.05, Math.abs(midHpY - midShY))) * 180) / Math.PI;
-
-      const exLower = String(exerciseName || '').toLowerCase();
-
-      if (exLower.includes('abduction') || exLower.includes('hip')) {
-        const ankleSpread = Math.abs(lAnkle.x - rAnkle.x);
-        const hipWidth = Math.max(0.04, Math.abs(lHip.x - rHip.x));
-        const ratio = ankleSpread / hipWidth;
-        if (leanDeg > 24) {
-          recordPoseCue('Keep torso upright — reduce hip lean', false);
-        } else if (ratio > 1.85 && poseStats.repPhase !== 'down') {
-          poseStats.repPhase = 'down';
-          recordPoseCue('Good abduction depth — control return', true);
-        } else if (ratio < 1.25 && poseStats.repPhase === 'down') {
-          poseStats.repPhase = 'up';
-          poseStats.suggestedReps += 1;
-          recordPoseCue(`Rep ${poseStats.suggestedReps} counted — pelvis level`, true);
-        } else {
-          recordPoseCue('Pelvis level — steady abduction', true);
-        }
-      } else if (exLower.includes('squat')) {
-        const lKneeAngle = calcAngleDeg(lHip, lKnee, lAnkle);
-        const rKneeAngle = calcAngleDeg(rHip, rKnee, rAnkle);
-        const kneeAngle = Math.min(lKneeAngle, rKneeAngle);
-        const kneeValgus = Math.abs(lKnee.x - rKnee.x) < Math.abs(lHip.x - rHip.x) * 0.72;
-
-        if (kneeValgus) {
-          recordPoseCue('Push knees out — avoid inward cave', false);
-        } else if (leanDeg > 36) {
-          recordPoseCue('Brace core — excessive forward torso lean', false);
-        } else if (kneeAngle < 108 && poseStats.repPhase !== 'down') {
-          poseStats.repPhase = 'down';
-          recordPoseCue('Depth hit — drive through mid-foot', true);
-        } else if (kneeAngle > 155 && poseStats.repPhase === 'down') {
-          poseStats.repPhase = 'up';
-          poseStats.suggestedReps += 1;
-          recordPoseCue(`Squat rep ${poseStats.suggestedReps} logged`, true);
-        } else {
-          recordPoseCue('Tracking squat mechanics', true);
-        }
-      } else {
-        if (leanDeg > 30) {
-          recordPoseCue('Keep trunk braced — reduce lean', false);
-        } else if (midHpY > 0.62 && poseStats.repPhase !== 'down') {
-          poseStats.repPhase = 'down';
-        } else if (midHpY < 0.52 && poseStats.repPhase === 'down') {
-          poseStats.repPhase = 'up';
-          poseStats.suggestedReps += 1;
-          recordPoseCue(`Rep ${poseStats.suggestedReps} tracked`, true);
-        } else {
-          recordPoseCue('Form tracking active', true);
-        }
-      }
     }
 
     function drawPoseOverlay(canvas, video, landmarks) {
       if (!canvas || !video) return;
       const w = video.videoWidth || canvas.clientWidth || 640;
       const h = video.videoHeight || canvas.clientHeight || 360;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
       if (!Array.isArray(landmarks) || !landmarks.length) return;
-
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
       ctx.lineWidth = Math.max(2, Math.round(w / 220));
       for (const [i, j] of POSE_CONNECTIONS) {
         const a = landmarks[i], b = landmarks[j];
         if (!a || !b || (a.visibility ?? 0) < 0.4 || (b.visibility ?? 0) < 0.4) continue;
-        ctx.beginPath();
-        ctx.moveTo(a.x * w, a.y * h);
-        ctx.lineTo(b.x * w, b.y * h);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#10b981';
-      for (let i = 11; i <= 32; i++) {
-        const p = landmarks[i];
-        if (!p || (p.visibility ?? 0) < 0.4) continue;
-        ctx.beginPath();
-        ctx.arc(p.x * w, p.y * h, Math.max(3, Math.round(w / 140)), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(a.x * w, a.y * h); ctx.lineTo(b.x * w, b.y * h); ctx.stroke();
       }
     }
 
     function startPoseLoop() {
       stopPoseLoop(true);
-      if (!appState.poseOverlayEnabled || appState.phase !== 'active' || !appState.formCamEnabled) {
-        return;
-      }
+      if (!appState.poseOverlayEnabled || appState.phase !== 'active' || !appState.formCamEnabled) return;
       ensurePoseLandmarker();
-
-      const exName = appState.workout?.exercises?.[appState.exerciseIdx]?.name || '';
       const loop = () => {
-        if (appState.phase !== 'active' || !appState.formCamEnabled || !appState.poseOverlayEnabled) {
-          stopPoseLoop(true);
-          return;
-        }
+        if (appState.phase !== 'active' || !appState.formCamEnabled || !appState.poseOverlayEnabled) { stopPoseLoop(true); return; }
         const videoEl = document.getElementById('form-cam-video');
         const canvasEl = document.getElementById('form-cam-canvas');
         if (poseLandmarker && videoEl && videoEl.readyState >= 2 && videoEl.currentTime !== lastPoseVideoTime) {
           lastPoseVideoTime = videoEl.currentTime;
           try {
-            const res = poseLandmarker.detectForVideo(videoEl, performance.now());
-            const lm = res?.landmarks?.[0] || null;
+            const lm = poseLandmarker.detectForVideo(videoEl, performance.now())?.landmarks?.[0] || null;
             latestLandmarks = lm;
             drawPoseOverlay(canvasEl, videoEl, lm);
-            analyzePoseLandmarks(lm, exName);
-            updatePoseHudUI();
+            poseStats.framesAnalyzed += 1;
           } catch (_) {}
         }
         poseRafId = requestAnimationFrame(loop);
@@ -2089,103 +1540,30 @@
       poseRafId = requestAnimationFrame(loop);
     }
 
-    function updatePoseHudUI() {
-      const cueEl = document.getElementById('pose-cue-text');
-      const repEl = document.getElementById('pose-suggested-reps');
-      if (cueEl) {
-        cueEl.textContent = lastPoseCue;
-        cueEl.classList.toggle('good', Boolean(lastPoseCueGood));
-      }
-      if (repEl) repEl.textContent = String(poseStats.suggestedReps);
-    }
-
-    function applySuggestedReps() {
-      const input = document.getElementById('actual-reps-input');
-      if (!input) return;
-      input.value = String(poseStats.suggestedReps || 0);
-      showToast(`Applied ${input.value} suggested reps`, 'success');
-    }
-
-    function togglePoseOverlay() {
-      try {
-        appState.poseOverlayEnabled = !appState.poseOverlayEnabled;
-        saveData();
-        if (appState.poseOverlayEnabled) {
-          showToast('Pose Overlay enabled', 'success');
-          if (appState.phase === 'active' && appState.formCamEnabled) {
-            renderWorkoutStage();
-            startFrontCamera();
-            return;
-          }
-        } else {
-          stopPoseLoop(true);
-          showToast('Pose Overlay disabled', 'info');
-        }
-        renderWorkoutStage();
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
-    }
-
     function stopFrontCamera() {
-      try {
-        stopCompositeRecorder();
-        stopPoseLoop(true);
-        if (formCamStream) {
-          formCamStream.getTracks().forEach((track) => {
-            try { track.stop(); } catch (_) {}
-          });
-          formCamStream = null;
-        }
-        const videoEl = document.getElementById('form-cam-video');
-        if (videoEl) {
-          videoEl.pause();
-          videoEl.srcObject = null;
-        }
-      } catch (_) {}
+      stopCompositeRecorder();
+      stopPoseLoop(true);
+      if (formCamStream) { formCamStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} }); formCamStream = null; }
+      const videoEl = document.getElementById('form-cam-video');
+      if (videoEl) { videoEl.pause(); videoEl.srcObject = null; }
     }
 
     async function startFrontCamera() {
       formCamError = '';
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-        formCamError = 'Front camera unavailable in this browser or context. Use Chrome over HTTPS or localhost.';
-        renderFormCamStatus();
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) { formCamError = 'Front camera unavailable.'; renderFormCamStatus(); return; }
       if (formCamStarting) return;
       formCamStarting = true;
       renderFormCamStatus();
       try {
         stopFrontCamera();
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: 'user' } }
-        });
-        if (appState.phase !== 'active' || !appState.formCamEnabled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'user' } } });
+        if (appState.phase !== 'active' || !appState.formCamEnabled) { stream.getTracks().forEach((t) => t.stop()); return; }
         formCamStream = stream;
         const videoEl = document.getElementById('form-cam-video');
-        if (videoEl) {
-          videoEl.srcObject = formCamStream;
-          await videoEl.play().catch(() => {});
-          startCompositeRecorder(videoEl);
-        }
-        if (appState.poseOverlayEnabled) {
-          startPoseLoop();
-        }
+        if (videoEl) { videoEl.srcObject = formCamStream; await videoEl.play().catch(() => {}); startCompositeRecorder(videoEl); }
+        if (appState.poseOverlayEnabled) startPoseLoop();
       } catch (err) {
-        const name = err && err.name ? err.name : '';
-        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-          formCamError = 'Camera permission was denied. Allow camera access in Chrome site settings to use Form Cam.';
-        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-          formCamError = 'No front camera was detected on this device.';
-        } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-          formCamError = 'Front camera is currently in use by another app.';
-        } else {
-          formCamError = `Could not start Form Cam (${err?.message || name || 'error'}).`;
-        }
+        formCamError = `Could not start Form Cam (${err?.message || 'error'}).`;
         stopFrontCamera();
       } finally {
         formCamStarting = false;
@@ -2197,669 +1575,214 @@
       const errEl = document.getElementById('form-cam-error');
       const videoEl = document.getElementById('form-cam-video');
       const statusEl = document.getElementById('form-cam-status');
-      const badgeEl = document.getElementById('pose-status-badge');
-      if (statusEl) {
-        if (formCamStarting) statusEl.textContent = 'Starting mirror...';
-        else if (formCamError) statusEl.textContent = 'Camera unavailable';
-        else if (formCamStream) statusEl.textContent = 'Form Cam • Recording';
-        else statusEl.textContent = 'Form Cam Ready';
-      }
-      if (badgeEl) {
-        badgeEl.textContent = `Pose: ${appState.poseOverlayEnabled ? poseStatus : 'OFF'}`;
-      }
-      if (errEl) {
-        if (formCamError) {
-          errEl.textContent = formCamError;
-          errEl.classList.remove('hidden');
-        } else {
-          errEl.classList.add('hidden');
-        }
-      }
-      if (videoEl) {
-        videoEl.classList.toggle('hidden', Boolean(formCamError));
-        if (formCamStream && videoEl.srcObject !== formCamStream) {
-          videoEl.srcObject = formCamStream;
-          videoEl.play().catch(() => {});
-        }
-      }
+      if (statusEl) statusEl.textContent = formCamStarting ? 'Starting mirror...' : formCamError ? 'Camera unavailable' : formCamStream ? 'Form Cam • Recording' : 'Form Cam Ready';
+      if (errEl) { errEl.textContent = formCamError; errEl.classList.toggle('hidden', !formCamError); }
+      if (videoEl) { videoEl.classList.toggle('hidden', Boolean(formCamError)); }
     }
 
     function syncFormCamForPhase() {
-      if (appState.phase === 'active' && appState.formCamEnabled) {
-        startFrontCamera();
-      } else {
-        formCamError = '';
-        stopFrontCamera();
-      }
+      if (appState.phase === 'active' && appState.formCamEnabled) startFrontCamera();
+      else { formCamError = ''; stopFrontCamera(); }
     }
 
     function toggleFormCam() {
-      try {
-        appState.formCamEnabled = !appState.formCamEnabled;
-        formCamError = '';
-        saveData();
-        if (appState.formCamEnabled) {
-          showToast('Form Cam enabled for active sets', 'success');
-          if (appState.phase === 'active') {
-            renderWorkoutStage();
-            startFrontCamera();
-            return;
-          }
-        } else {
-          stopFrontCamera();
-          showToast('Form Cam disabled', 'info');
-        }
-        renderWorkoutStage();
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      appState.formCamEnabled = !appState.formCamEnabled;
+      saveData();
+      if (appState.phase === 'active' && appState.formCamEnabled) { renderWorkoutStage(); startFrontCamera(); return; }
+      if (!appState.formCamEnabled) stopFrontCamera();
+      renderWorkoutStage();
     }
 
-    // ==================== WORKOUT FLOW ====================
+    function togglePoseOverlay() {
+      appState.poseOverlayEnabled = !appState.poseOverlayEnabled;
+      saveData();
+      if (appState.phase === 'active' && appState.formCamEnabled) { renderWorkoutStage(); startFrontCamera(); return; }
+      if (!appState.poseOverlayEnabled) stopPoseLoop(true);
+      renderWorkoutStage();
+    }
+
     function startSet() {
-      try {
-        clearAllTimers();
-        clearRecordedClip();
-        stopFrontCamera();
-        resetPoseSetStats();
-        formCamError = '';
-        appState.phase = 'active';
-        appState.setStartMs = Date.now();
-        appState.setElapsedSec = 0;
-        setTimer = setInterval(() => {
-          appState.setElapsedSec = Math.floor((Date.now() - appState.setStartMs) / 1000);
-          const el = document.getElementById('active-elapsed-timer');
-          if (el) el.textContent = fmtSec(appState.setElapsedSec);
-        }, 1000);
-        saveData();
-        renderWorkoutStage();
-        if (appState.formCamEnabled) {
-          startFrontCamera();
-        }
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      clearAllTimers(); clearRecordedClip(); stopFrontCamera(); resetPoseSetStats();
+      appState.phase = 'active'; appState.setStartMs = Date.now(); appState.setElapsedSec = 0;
+      setTimer = setInterval(() => {
+        appState.setElapsedSec = Math.floor((Date.now() - appState.setStartMs) / 1000);
+        const el = document.getElementById('active-elapsed-timer');
+        if (el) el.textContent = fmtSec(appState.setElapsedSec);
+      }, 1000);
+      saveData(); renderWorkoutStage();
+      if (appState.formCamEnabled) startFrontCamera();
     }
 
     function endSetAndRest() {
-      try {
-        clearAllTimers();
-        const poseSnapshot = {
-          exercise: appState.workout?.exercises?.[appState.exerciseIdx]?.name || '',
-          set: appState.setIdx + 1,
-          status: poseStatus,
-          suggestedReps: poseStats.suggestedReps,
-          framesAnalyzed: poseStats.framesAnalyzed,
-          cues: poseStats.cues.slice(),
-          recordedAt: new Date().toISOString()
-        };
-        if (appState.activeSession && (poseStats.framesAnalyzed > 0 || poseStats.suggestedReps > 0 || poseStats.cues.length > 0)) {
-          appState.activeSession.poseSummaries = appState.activeSession.poseSummaries || [];
-          appState.activeSession.poseSummaries.push(poseSnapshot);
-        }
-        stopFrontCamera();
-        formCamError = '';
-        const ex = appState.workout.exercises[appState.exerciseIdx] || {};
-        appState.phase = 'rest';
-        appState.restRemainingSec = Number(ex.restSeconds) || 60;
-        restTimer = setInterval(() => {
-          appState.restRemainingSec = Math.max(0, appState.restRemainingSec - 1);
-          const el = document.getElementById('rest-countdown-timer');
-          if (el) el.textContent = fmtSec(appState.restRemainingSec);
-          if (appState.restRemainingSec === 0) {
-            clearInterval(restTimer);
-            restTimer = null;
-            showToast('Rest finished — log reps or start next set', 'success');
-          }
-        }, 1000);
-        saveData();
-        renderWorkoutStage();
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      clearAllTimers(); stopFrontCamera();
+      const ex = appState.workout.exercises[appState.exerciseIdx] || {};
+      appState.phase = 'rest'; appState.restRemainingSec = Number(ex.restSeconds) || 60;
+      restTimer = setInterval(() => {
+        appState.restRemainingSec = Math.max(0, appState.restRemainingSec - 1);
+        const el = document.getElementById('rest-countdown-timer');
+        if (el) el.textContent = fmtSec(appState.restRemainingSec);
+      }, 1000);
+      saveData(); renderWorkoutStage();
+    }
+
+    function getNextStep() {
+      const exercises = appState.workout?.exercises || [];
+      const curEx = exercises[appState.exerciseIdx];
+      if (!curEx) return null;
+      if (appState.setIdx + 1 < Math.max(1, Number(curEx.sets) || 1)) return { exIdx: appState.exerciseIdx, setIdx: appState.setIdx + 1, exercise: curEx };
+      if (appState.exerciseIdx + 1 < exercises.length) return { exIdx: appState.exerciseIdx + 1, setIdx: 0, exercise: exercises[appState.exerciseIdx + 1] };
+      return null;
     }
 
     function saveSetAndAdvance() {
-      try {
-        const ex = appState.workout.exercises[appState.exerciseIdx];
-        if (!ex) return;
-        const actualReps = document.getElementById('actual-reps-input')?.value || ex.targetReps;
-        const actualWeight = document.getElementById('actual-weight-input')?.value || ex.targetWeight;
-
-        if (!appState.activeSession) appState.activeSession = createSession(appState.workout.title);
-        appState.activeSession.sets.push({
-          exercise: ex.name,
-          set: appState.setIdx + 1,
-          targetReps: ex.targetReps,
-          actualReps,
-          targetWeight: ex.targetWeight,
-          actualWeight,
-          durationSec: appState.setElapsedSec,
-          suggestedReps: poseStats.suggestedReps,
-          poseCues: poseStats.cues.slice(),
-          loggedAt: new Date().toISOString()
-        });
-
-        clearRecordedClip();
-        clearAllTimers();
-        resetPoseSetStats();
-        const next = getNextStep();
-        if (next) {
-          appState.exerciseIdx = next.exIdx;
-          appState.setIdx = next.setIdx;
-          appState.phase = 'ready';
-          appState.setElapsedSec = 0;
-          saveData();
-          renderWorkoutStage();
-          showToast('Set logged', 'success');
-        } else {
-          finishWorkoutSession();
-        }
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      const ex = appState.workout.exercises[appState.exerciseIdx];
+      if (!ex) return;
+      const actualReps = document.getElementById('actual-reps-input')?.value || ex.targetReps;
+      const actualWeight = document.getElementById('actual-weight-input')?.value || ex.targetWeight;
+      appState.activeSession.sets.push({
+        exercise: ex.name, set: appState.setIdx + 1, targetReps: ex.targetReps, actualReps,
+        targetWeight: ex.targetWeight, actualWeight, durationSec: appState.setElapsedSec, loggedAt: new Date().toISOString()
+      });
+      clearRecordedClip(); clearAllTimers(); resetPoseSetStats();
+      const next = getNextStep();
+      if (next) { appState.exerciseIdx = next.exIdx; appState.setIdx = next.setIdx; appState.phase = 'ready'; appState.setElapsedSec = 0; saveData(); renderWorkoutStage(); }
+      else finishWorkoutSession();
     }
 
     function finishWorkoutSession() {
-      try {
-        clearRecordedClip();
-        clearAllTimers();
-        stopFrontCamera();
-        formCamError = '';
-        appState.phase = 'finished';
-        if (appState.activeSession) {
-          appState.activeSession.endedAt = new Date().toISOString();
-          const bpms = (appState.activeSession.hrSamples || []).map((s) => s.bpm);
-          if (bpms.length) {
-            appState.activeSession.avgHR = Math.round(bpms.reduce((a, b) => a + b, 0) / bpms.length);
-            appState.activeSession.maxHR = Math.max(...bpms);
-          }
-          sessionHistory.unshift(deepCopy(appState.activeSession));
-        }
-        saveData();
-        renderWorkoutStage();
-        renderHistoryView();
-        showToast('Workout session archived to JSON history', 'success');
-      } catch (err) {
-        showErrorBanner(err.message);
+      clearRecordedClip(); clearAllTimers(); stopFrontCamera();
+      appState.phase = 'finished';
+      if (appState.activeSession) {
+        appState.activeSession.endedAt = new Date().toISOString();
+        sessionHistory.unshift(deepCopy(appState.activeSession));
       }
+      saveData(); renderWorkoutStage(); renderHistoryView();
     }
 
     function jumpExercise(idx) {
-      clearRecordedClip();
-      stopFrontCamera();
-      clearAllTimers();
-      appState.exerciseIdx = idx;
-      appState.setIdx = 0;
-      appState.phase = 'ready';
-      appState.setElapsedSec = 0;
-      saveData();
-      renderWorkoutStage();
+      clearRecordedClip(); stopFrontCamera(); clearAllTimers();
+      appState.exerciseIdx = idx; appState.setIdx = 0; appState.phase = 'ready'; appState.setElapsedSec = 0;
+      saveData(); renderWorkoutStage();
     }
 
     function startFreshSession() {
-      clearRecordedClip();
-      stopFrontCamera();
-      clearAllTimers();
-      resetPoseSetStats();
+      clearRecordedClip(); stopFrontCamera(); clearAllTimers(); resetPoseSetStats();
       appState.activeSession = createSession(appState.workout.title);
-      appState.exerciseIdx = 0;
-      appState.setIdx = 0;
-      appState.phase = 'ready';
-      appState.setElapsedSec = 0;
-      saveData();
-      renderWorkoutStage();
-      renderHistoryView();
-      switchTab('workout');
-      showToast('Started fresh session', 'info');
+      appState.exerciseIdx = 0; appState.setIdx = 0; appState.phase = 'ready'; appState.setElapsedSec = 0;
+      saveData(); renderWorkoutStage(); renderHistoryView(); switchTab('workout');
     }
 
-    function toggleMediaMode() {
-      appState.mediaMode = appState.mediaMode === 'embed' ? 'thumbnail' : 'embed';
-      saveData();
-      renderWorkoutStage();
-    }
+    function toggleMediaMode() { appState.mediaMode = appState.mediaMode === 'embed' ? 'thumbnail' : 'embed'; saveData(); renderWorkoutStage(); }
+    function toggleEmbedDomain() { appState.embedDomain = appState.embedDomain === 'nocookie' ? 'standard' : 'nocookie'; saveData(); renderWorkoutStage(); }
+    function replayRecordedClip() { const vid = document.getElementById('rest-replay-video'); if (vid) { vid.currentTime = 0; vid.play().catch(() => {}); } }
 
-    function toggleEmbedDomain() {
-      appState.embedDomain = appState.embedDomain === 'nocookie' ? 'standard' : 'nocookie';
-      saveData();
-      renderWorkoutStage();
-    }
-
-    function saveExerciseVideo(idx) {
-      const input = document.getElementById('video-url-input');
-      const id = parseYouTubeId(input?.value || '');
-      if (!id) {
-        showToast('Enter a valid YouTube URL or 11-char video ID', 'error');
+    function renderWorkoutStage() {
+      const stage = document.getElementById('workout-stage');
+      if (!stage) return;
+      if (appState.phase === 'finished') {
+        const latest = sessionHistory[0] || appState.activeSession || { sets: [], hrSamples: [] };
+        stage.className = 'grid-2col';
+        stage.innerHTML = `<div class="card" style="max-width:720px; width:100%; margin:24px auto; text-align:center; padding:32px;"><div class="pill pill-active">Session Complete</div><h2 style="margin:10px 0;">${escapeHTML(latest.title || appState.workout.title)}</h2><button class="btn btn-emerald" onclick="exportHistoryJSON()">Download Updated JSON</button> <button class="btn btn-sky" onclick="startFreshSession()">Start New Workout</button></div>`;
         return;
       }
-      if (appState.workout.exercises[idx]) {
-        appState.workout.exercises[idx].youtubeVideoId = id;
-        saveData();
-        renderWorkoutStage();
-        showToast(`Saved video ID: ${id}`, 'success');
+
+      stage.className = 'grid-2col grid-player';
+      const exercises = appState.workout.exercises || [];
+      const ex = exercises[appState.exerciseIdx] || { name: 'Exercise', sets: 3, targetReps: '10', targetWeight: '10 kg', restSeconds: 60 };
+      const isActive = appState.phase === 'active';
+      const isRest = appState.phase === 'rest';
+      const isReady = appState.phase === 'ready';
+      const vidId = parseYouTubeId(ex.youtubeVideoId);
+      const watchUrl = vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://www.youtube.com/@TheoryOfMotion';
+      const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
+      const embedSrc = getEmbedSrc(vidId);
+
+      const camBtnHTML = `
+        <button type="button" class="cam-toggle-btn ${appState.formCamEnabled ? 'enabled' : ''}" onclick="toggleFormCam()">Form Cam: ${appState.formCamEnabled ? 'ON' : 'OFF'}</button>
+        <button type="button" class="cam-toggle-btn ${appState.poseOverlayEnabled ? 'enabled' : ''}" onclick="togglePoseOverlay()">Pose: ${appState.poseOverlayEnabled ? 'ON' : 'OFF'}</button>
+      `;
+
+      let leftHTML = '';
+      if (isRest) {
+        leftHTML = `<div class="card video-box rest-mode"><div class="video-header"><span class="pill pill-rest">Rest Replay • ${fmtSec(appState.restRemainingSec)}</span>${recordedClipUrl ? `<button class="btn btn-sm btn-sky" onclick="replayRecordedClip()">Replay Clip</button>` : ''}</div><div class="aspect-16-9">${recordedClipUrl ? `<video id="rest-replay-video" class="replay-video" src="${recordedClipUrl}" controls playsinline autoplay></video>` : recordedSnapshotUrl ? `<img src="${recordedSnapshotUrl}" alt="Snapshot" style="object-fit:cover;" />` : `<div class="empty-replay">No recorded Form Cam clip for this set.</div>`}</div></div>`;
+      } else if (isReady) {
+        leftHTML = `<div class="card video-box"><div class="video-header"><span class="pill pill-ready">Pre-Set Demo</span><div style="display:flex; gap:6px;"><button class="btn btn-sm" onclick="toggleMediaMode()">${appState.mediaMode === 'embed' ? 'Thumbnail' : 'Try Embed'}</button><button class="btn btn-sm" onclick="toggleEmbedDomain()">${appState.embedDomain === 'nocookie' ? 'nocookie' : 'youtube.com'}</button></div></div><div class="aspect-16-9">${appState.mediaMode === 'embed' && embedSrc ? `<iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : `<a class="thumb-overlay" href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="background-image:url('${thumbUrl}')"><div class="thumb-scrim"></div><div class="thumb-content"><div class="play-circle">▶</div><div>Watch Demo Before Set (No Loop)</div></div></a>`}</div><div style="padding:14px;"><div class="action-row"><button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>${camBtnHTML}</div></div></div>`;
+      } else {
+        leftHTML = `<div class="card focus-stage active-mode"><div class="stage-top"><span class="pill pill-active">Set In Progress</span><span>Ex ${appState.exerciseIdx + 1}/${exercises.length} • Set ${appState.setIdx + 1}/${ex.sets || 1}</span></div><div class="focus-center"><h2 class="focus-title">${escapeHTML(ex.name)}</h2>${appState.formCamEnabled ? `<div class="cam-wrapper" style="margin-bottom:12px;"><div id="form-cam-status" class="cam-overlay-badge">Starting mirror...</div><video id="form-cam-video" class="cam-video" autoplay playsinline muted></video><canvas id="form-cam-canvas" class="cam-canvas ${appState.poseOverlayEnabled ? '' : 'hidden'}"></canvas><div id="form-cam-error" class="cam-error-box hidden"></div></div>` : ''}<div class="focus-metrics"><div><div class="metric-label">Elapsed</div><div id="active-elapsed-timer" class="metric-big" style="color:#6ee7b7;">${fmtSec(appState.setElapsedSec)}</div></div><div class="divider-v"></div><div><div class="metric-label">Live HR</div><div id="stage-live-hr" class="metric-big" style="color:#fda4af;">${currentBPM || '--'}</div></div></div></div><div class="action-row"><button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>${camBtnHTML}</div></div>`;
       }
+
+      const loggedSets = appState.activeSession?.sets || [];
+      const hrSamples = appState.activeSession?.hrSamples || [];
+      const rightHTML = `<div class="card" style="display:flex; flex-direction:column; justify-content:space-between;"><div><div style="display:flex; justify-content:space-between;"><div><div style="font-size:11px; color:var(--text-muted);">${escapeHTML(appState.workout.title)}</div><h3 style="margin:2px 0;">${escapeHTML(ex.name)}</h3></div><div id="rest-countdown-timer" style="font-size:24px; font-weight:900; color:#7dd3fc;">${isRest ? fmtSec(appState.restRemainingSec) : `${ex.restSeconds || 60}s`}</div></div><div class="kpi-grid"><div class="kpi-box"><div class="kpi-label">Reps</div><div class="kpi-val">${escapeHTML(ex.targetReps)}</div></div><div class="kpi-box"><div class="kpi-label">Weight</div><div class="kpi-val">${escapeHTML(ex.targetWeight)}</div></div><div class="kpi-box"><div class="kpi-label">Basis</div><div class="kpi-val">${ex.weightMode === 'single' ? 'Per Side' : 'Total'}</div></div></div><div class="log-box ${isRest ? 'rest-highlight' : ''}"><div class="form-2col"><div><label class="field-label">Actual Reps</label><input id="actual-reps-input" type="text" value="${escapeHTML(ex.targetReps)}" ${isRest ? '' : 'disabled'} /></div><div><label class="field-label">Actual Weight</label><input id="actual-weight-input" type="text" value="${escapeHTML(ex.targetWeight)}" ${isRest ? '' : 'disabled'} /></div></div><div style="margin-top:10px;">${isRest ? `<button class="btn btn-emerald btn-lg" onclick="saveSetAndAdvance()">Save Set &amp; Next →</button>` : isActive ? `<button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>` : `<button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>`}</div></div><div class="spark-card"><div><div style="font-size:10px; color:var(--text-muted);">5s HR Log</div><div style="font-size:13px; font-weight:800; color:#fda4af;"><span id="hr-sample-count">${hrSamples.length}</span> samples</div></div><svg class="spark-svg" viewBox="0 0 100 36" preserveAspectRatio="none"><polyline id="hr-sparkline-polyline" fill="none" stroke="#f43f5e" stroke-width="2.4" points="" /></svg></div><div class="set-history-list">${loggedSets.slice().reverse().map((s) => `<div class="set-row"><span>${escapeHTML(s.exercise)} • Set ${s.set}</span><span style="color:#6ee7b7; font-weight:700;">${escapeHTML(s.actualReps)} @ ${escapeHTML(s.actualWeight)}</span></div>`).join('')}</div></div><div class="queue-strip">${exercises.map((item, idx) => `<button class="queue-chip ${idx === appState.exerciseIdx ? 'active' : ''}" onclick="jumpExercise(${idx})">${idx + 1}. ${escapeHTML(item.name)}</button>`).join('')}</div></div>`;
+      stage.innerHTML = leftHTML + rightHTML;
+      updateSparkline();
     }
 
-    function replayRecordedClip() {
-      const vid = document.getElementById('rest-replay-video');
-      if (vid) {
-        vid.currentTime = 0;
-        vid.play().catch(() => {});
-      }
-    }
-
-    // ==================== RENDER WORKOUT STAGE ====================
-    function renderWorkoutStage() {
-      try {
-        const stage = document.getElementById('workout-stage');
-        if (!stage) return;
-
-        if (appState.phase === 'finished') {
-          const latest = sessionHistory[0] || appState.activeSession || { sets: [], hrSamples: [] };
-          stage.className = 'grid-2col';
-          stage.innerHTML = `
-            <div class="card" style="max-width:720px; width:100%; margin:24px auto; text-align:center; padding:32px;">
-              <div class="pill pill-active" style="margin-bottom:10px;">Session Complete</div>
-              <h2 style="margin:0; font-size:30px;">${escapeHTML(latest.title || appState.workout.title)}</h2>
-              <div class="kpi-grid" style="max-width:480px; margin:20px auto;">
-                <div class="kpi-box"><div class="kpi-label">Logged Sets</div><div class="kpi-val">${latest.sets?.length || 0}</div></div>
-                <div class="kpi-box"><div class="kpi-label">Avg HR</div><div class="kpi-val">${latest.avgHR || '--'}</div></div>
-                <div class="kpi-box"><div class="kpi-label">HR Logs</div><div class="kpi-val">${latest.hrSamples?.length || 0}</div></div>
-              </div>
-              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                <button class="btn btn-emerald" onclick="exportHistoryJSON()">Download Updated JSON</button>
-                <button class="btn btn-sky" onclick="startFreshSession()">Start New Workout</button>
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        stage.className = 'grid-2col grid-player';
-        const exercises = appState.workout.exercises || [];
-        const ex = exercises[appState.exerciseIdx] || DEFAULT_WORKOUT.exercises[0];
-        const isActive = appState.phase === 'active';
-        const isRest = appState.phase === 'rest';
-        const isReady = appState.phase === 'ready';
-        const vidId = parseYouTubeId(ex.youtubeVideoId);
-        const watchUrl = vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://www.youtube.com/@TheoryOfMotion';
-        const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
-        const embedSrc = getEmbedSrc(vidId);
-
-        const camBtnHTML = `
-          <button
-            type="button"
-            class="cam-toggle-btn ${appState.formCamEnabled ? 'enabled' : ''}"
-            aria-pressed="${appState.formCamEnabled ? 'true' : 'false'}"
-            onclick="toggleFormCam()"
-            title="Opt-in front camera mirror during active sets">
-            <span>${appState.formCamEnabled ? '●' : '○'}</span>
-            <span>Form Cam: ${appState.formCamEnabled ? 'ON' : 'OFF'}</span>
-          </button>
-          <button
-            type="button"
-            class="cam-toggle-btn ${appState.poseOverlayEnabled ? 'enabled' : ''}"
-            aria-pressed="${appState.poseOverlayEnabled ? 'true' : 'false'}"
-            onclick="togglePoseOverlay()"
-            title="Opt-in MediaPipe Pose skeleton and cues">
-            <span>${appState.poseOverlayEnabled ? '◈' : '◇'}</span>
-            <span>Pose Overlay: ${appState.poseOverlayEnabled ? 'ON' : 'OFF'}</span>
-          </button>
-        `;
-
-        let leftHTML = '';
-
-        if (isRest) {
-          leftHTML = `
-            <div class="card video-box rest-mode">
-              <div class="video-header">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <span class="pill pill-rest">Rest Replay • ${fmtSec(appState.restRemainingSec)}</span>
-                  <strong style="font-size:13px;">Recorded Set + Pose Overlay</strong>
-                </div>
-                ${recordedClipUrl ? `<button class="btn btn-sm btn-sky" onclick="replayRecordedClip()">Replay Clip</button>` : ''}
-              </div>
-
-              <div class="aspect-16-9">
-                ${recordedClipUrl ? `
-                  <video id="rest-replay-video" class="replay-video" src="${recordedClipUrl}" controls playsinline autoplay></video>
-                ` : recordedSnapshotUrl ? `
-                  <img src="${recordedSnapshotUrl}" alt="Recorded set snapshot" style="object-fit:cover;" />
-                ` : `
-                  <div class="empty-replay">
-                    <div style="font-weight:800; color:var(--text-main);">No recorded Form Cam clip for this set</div>
-                    <div>Enable <strong>Form Cam</strong> before starting a set to record video + pose overlay for rest playback.</div>
-                  </div>
-                `}
-              </div>
-
-              <div class="video-footer">
-                <span style="font-size:11px; color:var(--text-muted);">
-                  Est. Reps: <strong style="color:#6ee7b7;">${poseStats.suggestedReps}</strong>
-                  ${poseStats.cues.length ? ` • Cue: ${escapeHTML(poseStats.cues[poseStats.cues.length - 1])}` : ''}
-                </span>
-              </div>
-            </div>
-          `;
-        } else if (isReady) {
-          leftHTML = `
-            <div class="card video-box">
-              <div class="video-header">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <span class="pill pill-ready">Pre-Set Demo</span>
-                  <strong style="font-size:13px;">${escapeHTML(ex.name)}</strong>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-sm ${appState.mediaMode === 'thumbnail' ? 'btn-sky' : ''}" onclick="toggleMediaMode()">
-                    ${appState.mediaMode === 'embed' ? 'Show Thumbnail' : 'Try Embed'}
-                  </button>
-                  <button class="btn btn-sm" onclick="toggleEmbedDomain()">
-                    ${appState.embedDomain === 'nocookie' ? 'nocookie' : 'youtube.com'}
-                  </button>
-                </div>
-              </div>
-
-              <div class="aspect-16-9">
-                ${appState.mediaMode === 'embed' && embedSrc ? `
-                  <iframe
-                    src="${embedSrc}"
-                    title="${escapeHTML(ex.name)}"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen></iframe>
-                ` : `
-                  <a class="thumb-overlay" href="${watchUrl}" target="_blank" rel="noopener noreferrer" style="background-image:url('${thumbUrl}')">
-                    <div class="thumb-scrim"></div>
-                    <div class="thumb-content">
-                      <div class="play-circle">▶</div>
-                      <div style="font-size:14px; font-weight:800;">Watch Demo Before Set (No Loop)</div>
-                      <div style="font-size:11px; color:#cbd5e1;">${escapeHTML(ex.channel || 'Exercise Demo')}</div>
-                    </div>
-                  </a>
-                `}
-              </div>
-
-              <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
-                <div style="font-size:13px; color:#cbd5e1;">${escapeHTML(ex.notes || 'Review form before starting Set ' + (appState.setIdx + 1) + '.')}</div>
-                <div class="action-row">
-                  <button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>
-                  ${camBtnHTML}
-                </div>
-              </div>
-
-              <div class="video-footer">
-                <a class="btn btn-sm" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Open Watch Link</a>
-                <input id="video-url-input" type="text" value="${escapeHTML(ex.youtubeVideoId || '')}" placeholder="YouTube URL or 11-char ID" style="flex:1; min-width:170px;" />
-                <button class="btn btn-sm btn-sky" onclick="saveExerciseVideo(${appState.exerciseIdx})">Save ID</button>
-              </div>
-            </div>
-          `;
-        } else {
-          leftHTML = `
-            <div class="card focus-stage active-mode">
-              <div class="stage-top">
-                <span class="pill pill-active">Set In Progress</span>
-                <span style="font-size:12px; color:var(--text-muted); font-weight:700;">
-                  Exercise ${appState.exerciseIdx + 1}/${exercises.length} • Set ${appState.setIdx + 1}/${ex.sets || 1}
-                </span>
-              </div>
-
-              <div class="focus-center">
-                <div class="focus-channel">${escapeHTML(ex.channel || 'Strength Exercise')}</div>
-                <h2 class="focus-title">${escapeHTML(ex.name)}</h2>
-                ${appState.formCamEnabled ? `
-                  <div class="cam-wrapper" style="margin-bottom:14px;">
-                    <div id="form-cam-status" class="cam-overlay-badge">Starting mirror...</div>
-                    <div id="pose-status-badge" class="cam-overlay-badge" style="left:auto; right:10px; color:#7dd3fc; border-color:rgba(56,189,248,0.5);">Pose: ${escapeHTML(appState.poseOverlayEnabled ? poseStatus : 'OFF')}</div>
-                    <video id="form-cam-video" class="cam-video" autoplay playsinline muted></video>
-                    <canvas id="form-cam-canvas" class="cam-canvas ${appState.poseOverlayEnabled ? '' : 'hidden'}"></canvas>
-                    <div id="form-cam-error" class="cam-error-box hidden"></div>
-                    ${appState.poseOverlayEnabled ? `
-                      <div class="cam-hud-bar">
-                        <span id="pose-cue-text" class="cam-cue-text ${lastPoseCueGood ? 'good' : ''}">${escapeHTML(lastPoseCue)}</span>
-                        <span style="color:#cbd5e1; font-weight:800;">Est. Reps: <span id="pose-suggested-reps">${poseStats.suggestedReps}</span></span>
-                      </div>
-                    ` : ''}
-                  </div>
-                ` : ''}
-                <div class="focus-metrics">
-                  <div>
-                    <div class="metric-label">Elapsed</div>
-                    <div id="active-elapsed-timer" class="metric-big" style="color:#6ee7b7;">${fmtSec(appState.setElapsedSec)}</div>
-                  </div>
-                  <div class="divider-v"></div>
-                  <div>
-                    <div class="metric-label">Live HR</div>
-                    <div id="stage-live-hr" class="metric-big" style="color:#fda4af;">${currentBPM || '--'}</div>
-                  </div>
-                </div>
-                <div style="font-size:13px; color:#cbd5e1; max-width:540px; margin:0 auto;">
-                  ${escapeHTML(ex.notes || '')}
-                </div>
-              </div>
-
-              <div class="action-row">
-                <button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>
-                ${camBtnHTML}
-              </div>
-            </div>
-          `;
-        }
-
-        const loggedSets = appState.activeSession?.sets || [];
-        const hrSamples = appState.activeSession?.hrSamples || [];
-
-        const rightHTML = `
-          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-                <div>
-                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">${escapeHTML(appState.workout.title)}</div>
-                  <h3 style="margin:2px 0 0; font-size:20px;">${escapeHTML(ex.name)}</h3>
-                </div>
-                <div style="text-align:right;">
-                  <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">
-                    ${isRest ? 'Rest Left' : isActive ? 'Set Time' : 'Rest'}
-                  </div>
-                  <div id="rest-countdown-timer" style="font-size:24px; font-weight:900; font-variant-numeric:tabular-nums; color:${isRest ? '#fcd34d' : '#7dd3fc'};">
-                    ${isRest ? fmtSec(appState.restRemainingSec) : isActive ? fmtSec(appState.setElapsedSec) : `${ex.restSeconds || 60}s`}
-                  </div>
-                </div>
-              </div>
-
-              <div class="kpi-grid">
-                <div class="kpi-box"><div class="kpi-label">Target Reps</div><div class="kpi-val">${escapeHTML(ex.targetReps)}</div></div>
-                <div class="kpi-box"><div class="kpi-label">Weight</div><div class="kpi-val" style="color:#7dd3fc;">${escapeHTML(ex.targetWeight)}</div></div>
-                <div class="kpi-box"><div class="kpi-label">Sets</div><div class="kpi-val">${appState.setIdx + 1} / ${ex.sets || 1}</div></div>
-              </div>
-
-              <div class="log-box ${isRest ? 'rest-highlight' : ''}">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:${isRest ? '#fcd34d' : 'var(--text-muted)'};">
-                    ${isRest ? 'Log Completed Set (Ready)' : 'Actual Reps & Weight (Unlocks on Rest)'}
-                  </div>
-                  ${isRest && poseStats.suggestedReps > 0 ? `
-                    <button type="button" class="btn btn-sm btn-sky" onclick="applySuggestedReps()">Apply ${poseStats.suggestedReps} Est. Reps</button>
-                  ` : ''}
-                </div>
-                <div class="form-2col">
-                  <div>
-                    <label class="field-label" for="actual-reps-input">Actual Reps</label>
-                    <input id="actual-reps-input" type="text" value="${escapeHTML(ex.targetReps)}" ${isRest ? '' : 'disabled'} />
-                  </div>
-                  <div>
-                    <label class="field-label" for="actual-weight-input">Actual Weight</label>
-                    <input id="actual-weight-input" type="text" value="${escapeHTML(ex.targetWeight)}" ${isRest ? '' : 'disabled'} />
-                  </div>
-                </div>
-                <div style="margin-top:10px;">
-                  ${isRest
-                    ? `<button class="btn btn-emerald btn-lg" onclick="saveSetAndAdvance()">Save Set &amp; Next →</button>`
-                    : isActive
-                      ? `<button class="btn btn-rose btn-lg" onclick="endSetAndRest()">End Set &amp; Start Rest</button>`
-                      : `<button class="btn btn-sky btn-lg" onclick="startSet()">Start Set ${appState.setIdx + 1}</button>`
-                  }
-                </div>
-              </div>
-
-              <div class="spark-card">
-                <div>
-                  <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">5s HR Log</div>
-                  <div style="font-size:13px; font-weight:800; color:#fda4af;"><span id="hr-sample-count">${hrSamples.length}</span> samples</div>
-                </div>
-                <svg class="spark-svg" viewBox="0 0 100 36" preserveAspectRatio="none" aria-label="Heart rate sparkline">
-                  <polyline id="hr-sparkline-polyline" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="" />
-                </svg>
-              </div>
-
-              <div class="set-history-list">
-                ${loggedSets.length ? loggedSets.slice().reverse().map((s) => `
-                  <div class="set-row">
-                    <span><strong>${escapeHTML(s.exercise)}</strong> • Set ${s.set}</span>
-                    <span style="color:#6ee7b7; font-weight:700;">${escapeHTML(s.actualReps)} reps @ ${escapeHTML(s.actualWeight)}</span>
-                  </div>
-                `).join('') : `<div style="font-size:11px; color:var(--text-muted); padding:6px;">No sets logged yet.</div>`}
-              </div>
-            </div>
-
-            <div>
-              <div class="queue-strip">
-                ${exercises.map((item, idx) => {
-                  const cls = idx === appState.exerciseIdx ? 'active' : idx < appState.exerciseIdx ? 'done' : '';
-                  return `<button class="queue-chip ${cls}" onclick="jumpExercise(${idx})">${idx + 1}. ${escapeHTML(item.name)}</button>`;
-                }).join('')}
-              </div>
-              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
-                <button class="btn btn-sm" onclick="finishWorkoutSession()">Finish &amp; Save Session</button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        stage.innerHTML = leftHTML + rightHTML;
-        updateSparkline();
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
-    }
-
-    // ==================== DATA / JSON HISTORY ====================
     function importAndMergeJSON(event) {
-      try {
-        const file = event?.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(String(e.target?.result || '{}'));
-            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.sessions) ? parsed.sessions : []);
-            const seen = new Set(sessionHistory.map((s) => s.id));
-            let added = 0;
-            incoming.forEach((s) => {
-              if (!s || !s.id || !seen.has(s.id)) {
-                sessionHistory.push(s);
-                if (s?.id) seen.add(s.id);
-                added++;
-              }
-            });
-            saveData();
-            renderHistoryView();
-            showToast(`Merged ${added} session(s)`, 'success');
-          } catch (err) {
-            showToast('Invalid JSON: ' + err.message, 'error');
-          }
-        };
-        reader.readAsText(file);
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          if (Array.isArray(parsed.exerciseLibrary) && parsed.exerciseLibrary.length) appState.exerciseLibrary = parsed.exerciseLibrary;
+          if (Array.isArray(parsed.savedWorkouts) && parsed.savedWorkouts.length) appState.savedWorkouts = parsed.savedWorkouts;
+          const incoming = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          const seen = new Set(sessionHistory.map((s) => s.id));
+          incoming.forEach((s) => { if (s?.id && !seen.has(s.id)) { sessionHistory.push(s); seen.add(s.id); } });
+          saveData(); renderWorkoutEditor(); renderLibraryView(); renderHistoryView();
+          showToast('JSON imported & merged', 'success');
+        } catch (err) { showToast('Invalid JSON: ' + err.message, 'error'); }
+      };
+      reader.readAsText(file);
     }
 
     function exportHistoryJSON() {
-      try {
-        const payload = {
-          app: 'PulseLift',
-          exportedAt: new Date().toISOString(),
-          activeSession: appState.activeSession,
-          savedWorkouts: appState.savedWorkouts,
-          sessions: sessionHistory
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `pulselift-history-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('JSON exported', 'success');
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      const payload = {
+        app: 'PulseLift',
+        exportedAt: new Date().toISOString(),
+        coaching: appState.coaching,
+        exerciseLibrary: appState.exerciseLibrary,
+        savedWorkouts: appState.savedWorkouts,
+        activeSession: appState.activeSession,
+        sessions: sessionHistory
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pulselift-history-${getLocalDateIso()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
 
-    function clearAllHistory() {
-      sessionHistory = [];
-      saveData();
-      renderHistoryView();
-      showToast('History cleared', 'info');
-    }
+    function clearAllHistory() { sessionHistory = []; saveData(); renderHistoryView(); }
 
     function renderHistoryView() {
-      try {
-        const sCount = document.getElementById('hist-session-count');
-        const aSets = document.getElementById('hist-active-sets');
-        const hrLogs = document.getElementById('hist-hr-logs');
-        const list = document.getElementById('history-list');
-        if (sCount) sCount.textContent = String(sessionHistory.length);
-        if (aSets) aSets.textContent = String(appState.activeSession?.sets?.length || 0);
-        if (hrLogs) hrLogs.textContent = String(appState.activeSession?.hrSamples?.length || 0);
-        if (!list) return;
-
-        if (!sessionHistory.length) {
-          list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:16px; text-align:center;">No archived sessions yet.</div>`;
-          return;
-        }
-        list.innerHTML = sessionHistory.map((s) => `
-          <div class="set-row" style="padding:10px 12px;">
-            <div>
-              <div style="font-size:13px; font-weight:700;">${escapeHTML(s.title || 'Workout')}</div>
-              <div style="font-size:11px; color:var(--text-muted);">${escapeHTML((s.startedAt || '').slice(0, 16).replace('T', ' '))}</div>
-            </div>
-            <div style="text-align:right; font-size:11px;">
-              <div><strong>${s.sets?.length || 0}</strong> sets</div>
-              <div style="color:#fda4af;">Avg ${s.avgHR || '--'} / Max ${s.maxHR || '--'} bpm</div>
-            </div>
-          </div>
-        `).join('');
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      const sCount = document.getElementById('hist-session-count');
+      const aSets = document.getElementById('hist-active-sets');
+      const hrLogs = document.getElementById('hist-hr-logs');
+      const list = document.getElementById('history-list');
+      if (sCount) sCount.textContent = String(sessionHistory.length);
+      if (aSets) aSets.textContent = String(appState.activeSession?.sets?.length || 0);
+      if (hrLogs) hrLogs.textContent = String(appState.activeSession?.hrSamples?.length || 0);
+      if (!list) return;
+      list.innerHTML = sessionHistory.length
+        ? sessionHistory.map((s) => `<div class="set-row" style="padding:10px 12px;"><div><strong>${escapeHTML(s.title || 'Workout')}</strong></div><div>${s.sets?.length || 0} sets</div></div>`).join('')
+        : `<div style="font-size:12px; color:var(--text-muted); padding:16px; text-align:center;">No archived sessions yet.</div>`;
     }
 
-    // ==================== BOOTSTRAP ====================
-    window.addEventListener('pagehide', () => {
-      stopFrontCamera();
-      clearRecordedClip();
-    });
-    window.addEventListener('beforeunload', () => {
-      stopFrontCamera();
-      clearRecordedClip();
-    });
-
+    window.addEventListener('pagehide', () => { stopFrontCamera(); clearRecordedClip(); });
+    window.addEventListener('beforeunload', () => { stopFrontCamera(); clearRecordedClip(); });
     window.addEventListener('DOMContentLoaded', () => {
       try {
         loadSavedData();
         start5sHRLogger();
         renderWorkoutStage();
         renderWorkoutEditor();
+        renderLibraryView();
         renderHistoryView();
         syncFormCamForPhase();
-      } catch (err) {
-        showErrorBanner(err.message);
-      }
+      } catch (err) { showErrorBanner(err.message); }
     });
   </script>
 </body>
