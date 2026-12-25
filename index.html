@@ -994,10 +994,52 @@
       ]
     };
 
+    // ==================== VERSION-AGNOSTIC STORAGE ====================
+    const CURRENT_STORAGE_VERSION = 7; // Bump this number in future releases; older v* keys migrate automatically
     const STORAGE_KEYS = {
-      state: 'pulselift_state_v7',
-      history: 'pulselift_history_v7'
+      state: `pulselift_state_v${CURRENT_STORAGE_VERSION}`,
+      history: `pulselift_history_v${CURRENT_STORAGE_VERSION}`
     };
+
+    function findLatestStorageRaw(prefix, currentVersion) {
+      const currentKey = `${prefix}${currentVersion}`;
+      const currentVal = localStorage.getItem(currentKey);
+      if (currentVal) {
+        try {
+          JSON.parse(currentVal);
+          return { key: currentKey, raw: currentVal, migrated: false };
+        } catch (_) {}
+      }
+
+      const candidates = [];
+      const regex = new RegExp(`^${prefix}(\\d+)$`);
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const match = key.match(regex);
+        if (match) {
+          const version = parseInt(match[1], 10);
+          if (Number.isFinite(version) && version !== currentVersion) {
+            candidates.push({ key, version });
+          }
+        }
+      }
+
+      candidates.sort((a, b) => b.version - a.version);
+
+      for (const cand of candidates) {
+        const raw = localStorage.getItem(cand.key);
+        if (raw) {
+          try {
+            JSON.parse(raw);
+            return { key: cand.key, raw, migrated: true };
+          } catch (_) {}
+        }
+      }
+
+      return { key: null, raw: null, migrated: false };
+    }
 
     // ==================== STATE ====================
     let appState = {
@@ -1194,18 +1236,26 @@
     }
 
     function loadSavedData() {
+      const migratedFrom = [];
+
       try {
-        const histRaw = localStorage.getItem(STORAGE_KEYS.history);
-        if (histRaw) {
-          const parsedHist = JSON.parse(histRaw);
-          if (Array.isArray(parsedHist)) sessionHistory = parsedHist;
+        const histRes = findLatestStorageRaw('pulselift_history_v', CURRENT_STORAGE_VERSION);
+        if (histRes.raw) {
+          const parsedHist = JSON.parse(histRes.raw);
+          if (Array.isArray(parsedHist)) {
+            sessionHistory = parsedHist;
+            if (histRes.migrated) {
+              localStorage.setItem(STORAGE_KEYS.history, histRes.raw);
+              migratedFrom.push(histRes.key);
+            }
+          }
         }
       } catch (_) {}
 
       try {
-        const stateRaw = localStorage.getItem(STORAGE_KEYS.state);
-        if (stateRaw) {
-          const parsed = JSON.parse(stateRaw);
+        const stateRes = findLatestStorageRaw('pulselift_state_v', CURRENT_STORAGE_VERSION);
+        if (stateRes.raw) {
+          const parsed = JSON.parse(stateRes.raw);
           if (parsed && parsed.workout && Array.isArray(parsed.workout.exercises) && parsed.workout.exercises.length) {
             appState.workout = parsed.workout;
             appState.exerciseIdx = Math.max(0, Math.min(parsed.exerciseIdx || 0, parsed.workout.exercises.length - 1));
@@ -1223,6 +1273,10 @@
             if (parsed.selectedWorkoutId) {
               appState.selectedWorkoutId = parsed.selectedWorkoutId;
             }
+            if (stateRes.migrated) {
+              localStorage.setItem(STORAGE_KEYS.state, stateRes.raw);
+              migratedFrom.push(stateRes.key);
+            }
           }
         }
       } catch (_) {}
@@ -1238,6 +1292,12 @@
       }
       if (!Array.isArray(appState.activeSession.poseSummaries)) {
         appState.activeSession.poseSummaries = [];
+      }
+
+      if (migratedFrom.length) {
+        setTimeout(() => {
+          showToast(`Migrated data from ${migratedFrom.join(', ')} → v${CURRENT_STORAGE_VERSION}`, 'success');
+        }, 300);
       }
     }
 
@@ -2536,7 +2596,6 @@
             </div>
           `;
         } else {
-          // Active set
           leftHTML = `
             <div class="card focus-stage active-mode">
               <div class="stage-top">
